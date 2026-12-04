@@ -30,6 +30,9 @@ pnpm-debug.log*
 supabase/.branches/
 supabase/.temp/
 
+# OpenCode harness state
+.opencode/
+
 # Obsidian vault metadata
 .obsidian/
 .trash/

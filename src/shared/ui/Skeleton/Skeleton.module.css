@@ -1,0 +1,42 @@
+.skeleton {
+  display: inline-block;
+  background: linear-gradient(
+    90deg,
+    var(--color-panel-strong) 25%,
+    color-mix(in srgb, var(--color-panel-strong) 60%, var(--color-surface)) 50%,
+    var(--color-panel-strong) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.block {
+  height: 96px;
+  border-radius: var(--radius-md);
+}
+
+.circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

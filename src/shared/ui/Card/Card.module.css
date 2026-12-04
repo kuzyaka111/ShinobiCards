@@ -1,0 +1,24 @@
+.card {
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.interactive {
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.interactive:hover {
+  border-color: var(--color-border);
+  background: var(--color-panel);
+}
+
+.selected {
+  border-color: var(--color-accent);
+  border-width: var(--border-strong);
+}
