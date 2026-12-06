@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BookOpen, Pencil, Plus, ShieldCheck } from 'lucide-react';
@@ -30,11 +31,27 @@ const WIKI_LINK_PREFIX = '#codex/';
 
 export function CodexPage() {
   const { toast } = useToast();
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [entryId, setEntryId] = useState<string | null>(null);
+  const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState('');
   const [entryEditor, setEntryEditor] = useState<{ entry?: CodexEntry } | null>(null);
   const [categoryEditor, setCategoryEditor] = useState<{ category?: CodexCategory } | null>(null);
+
+  function updateParams(patch: Record<string, string | null>, replace = true) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(patch)) {
+          if (!value) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        }
+        return next;
+      },
+      { replace },
+    );
+  }
 
   const adminQuery = useQuery({
     queryKey: ['codex-admin-status'],
@@ -47,9 +64,34 @@ export function CodexPage() {
     queryFn: listCodexCategories,
   });
 
-  const categories = categoriesQuery.data ?? [];
-  const activeCategoryId =
-    categories.find((category) => category.id === categoryId)?.id ?? categories[0]?.id ?? null;
+  const allEntriesQuery = useQuery({
+    queryKey: ['codex-all-entries'],
+    queryFn: listAllCodexEntries,
+  });
+
+  const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data]);
+  const allEntries = useMemo(() => allEntriesQuery.data ?? [], [allEntriesQuery.data]);
+
+  const requestedCategorySlug = params.get('category');
+  const requestedEntrySlug = params.get('entry');
+
+  const requestedEntry = useMemo(
+    () =>
+      requestedEntrySlug
+        ? allEntries.find((entry) => entry.slug === requestedEntrySlug)
+        : undefined,
+    [allEntries, requestedEntrySlug],
+  );
+
+  const activeCategory =
+    (requestedEntry
+      ? categories.find((category) => category.id === requestedEntry.category_id)
+      : undefined) ??
+    categories.find((category) => category.slug === requestedCategorySlug) ??
+    categories[0] ??
+    null;
+
+  const activeCategoryId = activeCategory?.id ?? null;
 
   const entriesQuery = useQuery({
     queryKey: ['codex-entries', activeCategoryId, isAdmin],
@@ -57,13 +99,7 @@ export function CodexPage() {
     enabled: Boolean(activeCategoryId),
   });
 
-  const allEntriesQuery = useQuery({
-    queryKey: ['codex-all-entries'],
-    queryFn: listAllCodexEntries,
-  });
-
   const entries = useMemo(() => entriesQuery.data ?? [], [entriesQuery.data]);
-  const allEntries = useMemo(() => allEntriesQuery.data ?? [], [allEntriesQuery.data]);
 
   const trimmedSearch = search.trim().toLowerCase();
   const searching = trimmedSearch.length > 0;
@@ -80,7 +116,10 @@ export function CodexPage() {
     );
   }, [allEntries, entries, searching, trimmedSearch]);
 
-  const activeEntry = visibleEntries.find((entry) => entry.id === entryId) ?? visibleEntries[0] ?? null;
+  const activeEntry =
+    visibleEntries.find((entry) => entry.slug === requestedEntrySlug) ??
+    visibleEntries[0] ??
+    null;
 
   function navigateToSlug(rawSlug: string) {
     const slug = rawSlug.trim().toLowerCase();
@@ -89,8 +128,13 @@ export function CodexPage() {
       toast(`Статья «${rawSlug}» не найдена`, 'error');
       return;
     }
-    setCategoryId(target.category_id);
-    setEntryId(target.id);
+    const category = categories.find((item) => item.id === target.category_id);
+    updateParams({ category: category?.slug ?? null, entry: target.slug }, false);
+  }
+
+  function openEntry(entry: CodexEntry) {
+    const category = categories.find((item) => item.id === entry.category_id);
+    updateParams({ category: category?.slug ?? null, entry: entry.slug }, false);
   }
 
   const markdown = useMemo(
@@ -171,9 +215,8 @@ export function CodexPage() {
                     className={styles.item}
                     data-active={category.id === activeCategoryId || undefined}
                     onClick={() => {
-                      setCategoryId(category.id);
-                      setEntryId(null);
                       setSearch('');
+                      updateParams({ category: category.slug, entry: null }, false);
                     }}
                   >
                     {category.title}
@@ -224,7 +267,7 @@ export function CodexPage() {
                     type="button"
                     className={styles.item}
                     data-active={entry.id === activeEntry?.id || undefined}
-                    onClick={() => setEntryId(entry.id)}
+                    onClick={() => openEntry(entry)}
                   >
                     <span>{entry.title}</span>
                     {searching && (

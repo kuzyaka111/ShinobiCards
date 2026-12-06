@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Trash2, Upload } from 'lucide-react';
 import clsx from 'clsx';
@@ -31,9 +32,33 @@ const TYPE_TONES: Record<ArchiveEntry['type'], 'info' | 'success' | 'warning'> =
 };
 
 export function ArchivePage() {
-  const [tab, setTab] = useState<'active' | 'trash'>('active');
-  const [search, setSearch] = useState('');
-  const [type, setType] = useState<'all' | ArchiveEntry['type']>('all');
+  const [params, setParams] = useSearchParams();
+
+  const tab: 'active' | 'trash' = params.get('trash') === '1' ? 'trash' : 'active';
+  const search = params.get('q') ?? '';
+  const typeParam = params.get('type');
+  const type: 'all' | ArchiveEntry['type'] =
+    typeParam === 'technique' || typeParam === 'character' || typeParam === 'trait'
+      ? typeParam
+      : 'all';
+
+  function updateParams(patch: Record<string, string | null>, replace = true) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        for (const [key, value] of Object.entries(patch)) {
+          if (!value) {
+            next.delete(key);
+          } else {
+            next.set(key, value);
+          }
+        }
+        return next;
+      },
+      { replace },
+    );
+  }
+
   const [addOpen, setAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -65,7 +90,7 @@ export function ArchivePage() {
           <Tabs
             ariaLabel="Раздел Архива"
             value={tab}
-            onChange={setTab}
+            onChange={(value) => updateParams({ trash: value === 'trash' ? '1' : null })}
             items={[
               { value: 'active', label: 'Действующий Архив' },
               { value: 'trash', label: 'Корзина' },
@@ -79,14 +104,16 @@ export function ArchivePage() {
           <TextInput
             placeholder="Поиск по названию…"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => updateParams({ q: event.target.value || null })}
             aria-label="Поиск по названию"
           />
         </div>
         <Select
           aria-label="Тип записи"
           value={type}
-          onChange={(event) => setType(event.target.value as typeof type)}
+          onChange={(event) =>
+            updateParams({ type: event.target.value === 'all' ? null : event.target.value })
+          }
           fieldClassName={styles.typeFilter}
         >
           <option value="all">Все типы</option>
