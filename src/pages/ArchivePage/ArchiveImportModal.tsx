@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { importArchiveEntry, type ArchiveEntryType } from '@/features/archive/api';
+import { parseArchiveImport } from '@/features/archive/schemas';
 import { Modal } from '@/shared/ui/Modal/Modal';
 import { Button } from '@/shared/ui/Button/Button';
 import { TextArea } from '@/shared/ui/Field/Field';
@@ -25,20 +26,8 @@ export function ArchiveImportModal({ open, onClose, onImported }: ArchiveImportM
 
   const mutation = useMutation({
     mutationFn: async () => {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(text);
-      } catch {
-        throw new Error('Файл не является корректным JSON');
-      }
-      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-        throw new Error('Ожидается JSON-объект');
-      }
-      const payload = parsed as Record<string, unknown>;
-      if (String(payload.schema_version) !== '1') {
-        throw new Error('Неподдерживаемая версия схемы (ожидается schema_version: 1)');
-      }
-      return importArchiveEntry(type, payload);
+      const parsed = parseArchiveImport(text, type);
+      return importArchiveEntry(parsed.type, parsed.payload);
     },
     onSuccess: () => {
       toast('Запись импортирована', 'success');

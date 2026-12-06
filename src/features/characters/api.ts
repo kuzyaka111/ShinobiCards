@@ -145,7 +145,9 @@ export async function getCharacterBundle(characterId: string): Promise<Character
   return data as CharacterBundle;
 }
 
-export type CharacterPatch = Partial<Pick<Character, 'name' | 'clan' | 'status' | 'ryo'>>;
+export type CharacterPatch = Partial<
+  Pick<Character, 'name' | 'clan' | 'status' | 'ryo' | 'art_path'>
+>;
 
 export async function updateCharacter(characterId: string, patch: CharacterPatch): Promise<Character> {
   const { data, error } = await db()

@@ -18,6 +18,7 @@ import { IconButton } from '@/shared/ui/IconButton/IconButton';
 import { Badge } from '@/shared/ui/Badge/Badge';
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
+import { TextInput } from '@/shared/ui/Field/Field';
 import { useToast } from '@/shared/ui/Toast/useToast';
 import {
   CodexCategoryEditorModal,
@@ -31,6 +32,7 @@ export function CodexPage() {
   const { toast } = useToast();
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   const [entryEditor, setEntryEditor] = useState<{ entry?: CodexEntry } | null>(null);
   const [categoryEditor, setCategoryEditor] = useState<{ category?: CodexCategory } | null>(null);
 
@@ -60,9 +62,25 @@ export function CodexPage() {
     queryFn: listAllCodexEntries,
   });
 
-  const entries = entriesQuery.data ?? [];
+  const entries = useMemo(() => entriesQuery.data ?? [], [entriesQuery.data]);
   const allEntries = useMemo(() => allEntriesQuery.data ?? [], [allEntriesQuery.data]);
-  const activeEntry = entries.find((entry) => entry.id === entryId) ?? entries[0] ?? null;
+
+  const trimmedSearch = search.trim().toLowerCase();
+  const searching = trimmedSearch.length > 0;
+
+  const visibleEntries = useMemo(() => {
+    if (!searching) {
+      return entries;
+    }
+    return allEntries.filter(
+      (entry) =>
+        entry.title.toLowerCase().includes(trimmedSearch) ||
+        entry.slug.toLowerCase().includes(trimmedSearch) ||
+        entry.body_md.toLowerCase().includes(trimmedSearch),
+    );
+  }, [allEntries, entries, searching, trimmedSearch]);
+
+  const activeEntry = visibleEntries.find((entry) => entry.id === entryId) ?? visibleEntries[0] ?? null;
 
   function navigateToSlug(rawSlug: string) {
     const slug = rawSlug.trim().toLowerCase();
@@ -108,6 +126,22 @@ export function CodexPage() {
         }
       />
 
+      <div className={styles.toolbar}>
+        <TextInput
+          type="search"
+          aria-label="Поиск по Кодексу"
+          placeholder="Поиск по названию, slug и тексту…"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          fieldClassName={styles.searchField}
+        />
+        {searching && (
+          <span className={styles.muted}>
+            Найдено: {visibleEntries.length}
+          </span>
+        )}
+      </div>
+
       <div className={styles.layout}>
         <Panel
           title="Категории"
@@ -139,6 +173,7 @@ export function CodexPage() {
                     onClick={() => {
                       setCategoryId(category.id);
                       setEntryId(null);
+                      setSearch('');
                     }}
                   >
                     {category.title}
@@ -159,7 +194,7 @@ export function CodexPage() {
         </Panel>
 
         <Panel
-          title="Статьи"
+          title={searching ? 'Результаты поиска' : 'Статьи'}
           scroll
           className={styles.entries}
           actions={
@@ -175,13 +210,15 @@ export function CodexPage() {
             ) : undefined
           }
         >
-          {entriesQuery.isLoading ? (
+          {entriesQuery.isLoading || (searching && allEntriesQuery.isLoading) ? (
             <Skeleton height="120px" />
-          ) : entries.length === 0 ? (
-            <p className={styles.muted}>В этой категории пока нет статей.</p>
+          ) : visibleEntries.length === 0 ? (
+            <p className={styles.muted}>
+              {searching ? 'Ничего не найдено.' : 'В этой категории пока нет статей.'}
+            </p>
           ) : (
             <ul className={styles.list}>
-              {entries.map((entry) => (
+              {visibleEntries.map((entry) => (
                 <li key={entry.id}>
                   <button
                     type="button"
@@ -189,7 +226,13 @@ export function CodexPage() {
                     data-active={entry.id === activeEntry?.id || undefined}
                     onClick={() => setEntryId(entry.id)}
                   >
-                    {entry.title}
+                    <span>{entry.title}</span>
+                    {searching && (
+                      <span className={styles.resultCategory}>
+                        {categories.find((category) => category.id === entry.category_id)?.title ??
+                          'Без категории'}
+                      </span>
+                    )}
                     {!entry.is_published && <span className={styles.draftMark}>черновик</span>}
                   </button>
                 </li>

@@ -37,6 +37,7 @@ import { Tabs } from '@/shared/ui/Tabs/Tabs';
 import { useToast } from '@/shared/ui/Toast/useToast';
 import { useCharacterBundle } from './useCharacterBundle';
 import { ResourcePanel } from './ResourcePanel';
+import { CharacterArtPanel } from './CharacterArtPanel';
 import { AttributesPanel } from './AttributesPanel';
 import { SkillsPanel } from './SkillsPanel';
 import { TechniquesPanel } from './TechniquesPanel';
@@ -320,6 +321,8 @@ export function CharacterPage() {
 
       <div className={styles.layout}>
         <div className={styles.column}>
+          <CharacterArtPanel bundle={bundle} canEdit={canEdit} onChanged={refresh} />
+
           <Panel title="Показатели" scroll>
             <ResourcePanel
               bundle={bundle}
