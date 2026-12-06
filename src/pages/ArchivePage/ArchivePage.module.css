@@ -80,6 +80,14 @@
   white-space: nowrap;
 }
 
+.source {
+  overflow: hidden;
+  max-width: 200px;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .muted {
   color: var(--color-text-muted);
 }

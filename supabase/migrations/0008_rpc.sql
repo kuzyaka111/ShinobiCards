@@ -628,10 +628,16 @@ declare
   v_id uuid;
   v_code text;
   v_level jsonb;
+  v_name text;
+  v_data jsonb;
 begin
   if coalesce(p_payload ->> 'schema_version', '') <> '1' then
     raise exception 'UNSUPPORTED_SCHEMA';
   end if;
+
+  -- Accept both the full export envelope ({ schema_version, type, data })
+  -- and a bare data object.
+  v_data := coalesce(p_payload -> 'data', p_payload);
 
   if p_type = 'technique' then
     insert into public.techniques (
@@ -639,17 +645,17 @@ begin
     )
     values (
       (select auth.uid()),
-      p_payload ->> 'name',
-      coalesce((p_payload ->> 'rank')::technique_rank, 'E'),
-      coalesce((p_payload ->> 'difficulty')::technique_difficulty, 'normal'),
-      coalesce(array(select jsonb_array_elements_text(p_payload -> 'elements')), '{}'::text[]),
-      coalesce(array(select jsonb_array_elements_text(p_payload -> 'skill_keys'))::skill_key[], '{}'::skill_key[]),
-      p_payload ->> 'description',
-      coalesce((p_payload ->> 'is_secret')::boolean, false)
+      v_data ->> 'name',
+      coalesce((v_data ->> 'rank')::technique_rank, 'E'),
+      coalesce((v_data ->> 'difficulty')::technique_difficulty, 'normal'),
+      coalesce(array(select jsonb_array_elements_text(v_data -> 'elements')), '{}'::text[]),
+      coalesce(array(select jsonb_array_elements_text(v_data -> 'skill_keys'))::skill_key[], '{}'::skill_key[]),
+      v_data ->> 'description',
+      false
     )
     returning id into v_id;
 
-    for v_level in select * from jsonb_array_elements(coalesce(p_payload -> 'levels', '[]'::jsonb))
+    for v_level in select * from jsonb_array_elements(coalesce(v_data -> 'levels', '[]'::jsonb))
     loop
       insert into public.technique_levels (technique_id, level, xp_required, ap_cost, chakra_cost, damage, effects)
       values (
@@ -667,27 +673,50 @@ begin
     insert into public.traits (owner_id, name, kind, cost, description, effects, is_secret)
     values (
       (select auth.uid()),
-      p_payload ->> 'name',
-      coalesce((p_payload ->> 'kind')::trait_kind, 'special'),
-      coalesce((p_payload ->> 'cost')::int, 0),
-      p_payload ->> 'description',
-      coalesce(p_payload -> 'effects', '{}'::jsonb),
-      coalesce((p_payload ->> 'is_secret')::boolean, false)
+      v_data ->> 'name',
+      coalesce((v_data ->> 'kind')::trait_kind, 'special'),
+      coalesce((v_data ->> 'cost')::int, 0),
+      v_data ->> 'description',
+      coalesce(v_data -> 'effects', '{}'::jsonb),
+      false
     )
     returning id into v_id;
 
   elsif p_type = 'character' then
-    v_code := coalesce(p_payload ->> 'code', public.generate_code(8));
+    v_name := nullif(trim(v_data ->> 'name'), '');
+    if v_name is null then
+      raise exception 'INVALID_NAME';
+    end if;
+
+    -- Imported characters always get a fresh code owned by the importer.
+    if exists (
+      select 1 from public.characters
+      where owner_id = (select auth.uid())
+        and scope = 'archive'
+        and deleted_at is null
+        and lower(name) = lower(v_name)
+    ) then
+      v_name := left(v_name || ' (импорт)', 80);
+    end if;
+
+    loop
+      v_code := public.generate_code(8);
+      exit when not exists (
+        select 1 from public.characters
+        where owner_id = (select auth.uid()) and scope = 'archive' and code = v_code
+      );
+    end loop;
+
     insert into public.characters (code, created_by, owner_id, scope, name, clan, status, ryo)
     values (
       v_code,
       (select auth.uid()),
       (select auth.uid()),
       'archive',
-      p_payload ->> 'name',
-      p_payload ->> 'clan',
-      p_payload ->> 'status',
-      coalesce((p_payload ->> 'ryo')::bigint, 0)
+      v_name,
+      v_data ->> 'clan',
+      v_data ->> 'status',
+      coalesce((v_data ->> 'ryo')::bigint, 0)
     )
     returning id into v_id;
   end if;

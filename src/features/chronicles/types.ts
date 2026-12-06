@@ -57,6 +57,7 @@ export interface ArchiveEntry {
   id: string;
   name: string;
   owner_id: string;
+  source_name?: string | null;
   is_secret: boolean;
   updated_at: string;
   deleted_at: string | null;

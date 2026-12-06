@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Trash2, Upload } from 'lucide-react';
 import clsx from 'clsx';
 import { listArchiveEntries } from '@/features/archive/api';
-import { openCharacterInNewTab } from '@/lib/paths';
 import type { ArchiveEntry } from '@/features/chronicles/types';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Button } from '@/shared/ui/Button/Button';
@@ -13,7 +12,10 @@ import { Badge } from '@/shared/ui/Badge/Badge';
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState';
 import { Modal } from '@/shared/ui/Modal/Modal';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
-import { useToast } from '@/shared/ui/Toast/useToast';
+import { ArchiveCreateModal } from './ArchiveCreateModal';
+import { ArchiveImportModal } from './ArchiveImportModal';
+import { ArchiveEntryModal } from './ArchiveEntryModal';
+import { ArchiveEditModal } from './ArchiveEditModal';
 import styles from './ArchivePage.module.css';
 
 const TYPE_LABELS: Record<ArchiveEntry['type'], string> = {
@@ -29,11 +31,14 @@ const TYPE_TONES: Record<ArchiveEntry['type'], 'info' | 'success' | 'warning'> =
 };
 
 export function ArchivePage() {
-  const { toast } = useToast();
   const [tab, setTab] = useState<'active' | 'trash'>('active');
   const [search, setSearch] = useState('');
   const [type, setType] = useState<'all' | ArchiveEntry['type']>('all');
+  const [addOpen, setAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [selected, setSelected] = useState<ArchiveEntry | null>(null);
+  const [editing, setEditing] = useState<ArchiveEntry | null>(null);
 
   const filters = useMemo(
     () => ({ tab, search, types: type === 'all' ? [] : [type] }),
@@ -46,6 +51,10 @@ export function ArchivePage() {
   });
 
   const entries = entriesQuery.data ?? [];
+
+  function refresh() {
+    void entriesQuery.refetch();
+  }
 
   return (
     <div className={styles.page}>
@@ -93,6 +102,7 @@ export function ArchivePage() {
             <tr>
               <th>Именование</th>
               <th>Тип</th>
+              <th>Источник</th>
               <th>Дата изменения</th>
               <th>Секретно</th>
             </tr>
@@ -100,7 +110,7 @@ export function ArchivePage() {
           <tbody>
             {entriesQuery.isLoading && (
               <tr>
-                <td colSpan={4}>
+                <td colSpan={5}>
                   <Skeleton height="80px" />
                 </td>
               </tr>
@@ -109,10 +119,14 @@ export function ArchivePage() {
               entries.map((entry) => (
                 <tr
                   key={`${entry.type}-${entry.id}`}
-                  className={clsx(styles.row, entry.type === 'character' && styles.rowClickable)}
-                  onClick={() => {
-                    if (entry.type === 'character') {
-                      openCharacterInNewTab(entry.id);
+                  className={clsx(styles.row, styles.rowClickable)}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelected(entry)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setSelected(entry);
                     }
                   }}
                 >
@@ -122,8 +136,15 @@ export function ArchivePage() {
                   <td>
                     <Badge tone={TYPE_TONES[entry.type]}>{TYPE_LABELS[entry.type]}</Badge>
                   </td>
+                  <td className={styles.source}>{entry.source_name ?? '—'}</td>
                   <td className={styles.date}>{formatDate(entry.updated_at)}</td>
-                  <td>{entry.is_secret ? <Badge tone="danger">Да</Badge> : <span className={styles.muted}>—</span>}</td>
+                  <td>
+                    {entry.is_secret ? (
+                      <Badge tone="danger">Да</Badge>
+                    ) : (
+                      <span className={styles.muted}>—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
           </tbody>
@@ -142,39 +163,67 @@ export function ArchivePage() {
         )}
 
         {tab === 'active' && (
-          <button type="button" className={styles.addRow} onClick={() => setCreateOpen(true)}>
+          <button type="button" className={styles.addRow} onClick={() => setAddOpen(true)}>
             <Plus size={18} />
             <span>Добавить запись</span>
           </button>
         )}
       </div>
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Новая запись" size="sm">
+      <Modal open={addOpen} onClose={() => setAddOpen(false)} title="Новая запись" size="sm">
         <div className={styles.createOptions}>
           <Button
             variant="secondary"
             fullWidth
             iconLeft={<Plus size={16} />}
             onClick={() => {
-              setCreateOpen(false);
-              toast('Мастер создания появится в следующем обновлении', 'info');
+              setAddOpen(false);
+              setCreateOpen(true);
             }}
           >
-            Создать вручную
+            Создать
           </Button>
           <Button
             variant="secondary"
             fullWidth
             iconLeft={<Upload size={16} />}
             onClick={() => {
-              setCreateOpen(false);
-              toast('Импорт JSON появится в следующем обновлении', 'info');
+              setAddOpen(false);
+              setImportOpen(true);
             }}
           >
             Загрузить JSON
           </Button>
         </div>
       </Modal>
+
+      <ArchiveCreateModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={refresh}
+      />
+
+      <ArchiveImportModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={refresh}
+      />
+
+      <ArchiveEntryModal
+        entry={selected}
+        onClose={() => setSelected(null)}
+        onChanged={refresh}
+        onEdit={(entry) => {
+          setSelected(null);
+          setEditing(entry);
+        }}
+      />
+
+      <ArchiveEditModal
+        entry={editing}
+        onClose={() => setEditing(null)}
+        onChanged={refresh}
+      />
     </div>
   );
 }
