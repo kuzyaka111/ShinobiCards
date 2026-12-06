@@ -15,4 +15,21 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: true,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/,
+            },
+            { name: 'supabase-vendor', test: /node_modules[\\/]@supabase[\\/]/ },
+            { name: 'tanstack-vendor', test: /node_modules[\\/]@tanstack[\\/]/ },
+            { name: 'vendor', test: /node_modules[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
 });

@@ -1,4 +1,5 @@
 import { useSettings } from './useSettings';
+import { CodexAdminSection } from '@/features/codex/CodexAdminSection';
 import { Modal } from '@/shared/ui/Modal/Modal';
 import { Tabs } from '@/shared/ui/Tabs/Tabs';
 import { Button } from '@/shared/ui/Button/Button';
@@ -9,7 +10,7 @@ export function SettingsModal() {
     useSettings();
 
   return (
-    <Modal open={settingsOpen} onClose={closeSettings} title="Настройки" size="sm">
+    <Modal open={settingsOpen} onClose={closeSettings} title="Настройки" size="md">
       <div className={styles.section}>
         <h3 className={styles.heading}>Тема</h3>
         <Tabs
@@ -57,6 +58,11 @@ export function SettingsModal() {
           </Button>
           <span className={styles.scaleValue}>{Math.round(scale * 100)}%</span>
         </div>
+      </div>
+
+      <div className={styles.section}>
+        <h3 className={styles.heading}>Админ Кодекса</h3>
+        <CodexAdminSection />
       </div>
     </Modal>
   );

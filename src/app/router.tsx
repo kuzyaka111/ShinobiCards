@@ -1,13 +1,32 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
 import { ChroniclesPage } from '@/pages/ChroniclesPage/ChroniclesPage';
-import { ChroniclePage } from '@/pages/ChroniclePage/ChroniclePage';
-import { ArchivePage } from '@/pages/ArchivePage/ArchivePage';
-import { CodexPage } from '@/pages/CodexPage/CodexPage';
-import { CharacterPage } from '@/pages/CharacterPage/CharacterPage';
 import { NotFoundPage } from '@/pages/NotFoundPage/NotFoundPage';
+import { FullPageLoader } from '@/shared/ui/FullPageLoader/FullPageLoader';
+
+const ChroniclePage = lazy(() =>
+  import('@/pages/ChroniclePage/ChroniclePage').then((module) => ({
+    default: module.ChroniclePage,
+  })),
+);
+const ArchivePage = lazy(() =>
+  import('@/pages/ArchivePage/ArchivePage').then((module) => ({ default: module.ArchivePage })),
+);
+const CodexPage = lazy(() =>
+  import('@/pages/CodexPage/CodexPage').then((module) => ({ default: module.CodexPage })),
+);
+const CharacterPage = lazy(() =>
+  import('@/pages/CharacterPage/CharacterPage').then((module) => ({
+    default: module.CharacterPage,
+  })),
+);
+
+function SuspenseRoute({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<FullPageLoader label="Загрузка страницы…" />}>{children}</Suspense>;
+}
 
 export const router = createBrowserRouter(
   [
@@ -21,16 +40,39 @@ export const router = createBrowserRouter(
       children: [
         { index: true, element: <Navigate to="/chronicles" replace /> },
         { path: '/chronicles', element: <ChroniclesPage /> },
-        { path: '/chronicles/:chronicleId', element: <ChroniclePage /> },
-        { path: '/archive', element: <ArchivePage /> },
-        { path: '/codex', element: <CodexPage /> },
+        {
+          path: '/chronicles/:chronicleId',
+          element: (
+            <SuspenseRoute>
+              <ChroniclePage />
+            </SuspenseRoute>
+          ),
+        },
+        {
+          path: '/archive',
+          element: (
+            <SuspenseRoute>
+              <ArchivePage />
+            </SuspenseRoute>
+          ),
+        },
+        {
+          path: '/codex',
+          element: (
+            <SuspenseRoute>
+              <CodexPage />
+            </SuspenseRoute>
+          ),
+        },
       ],
     },
     {
       path: '/characters/:characterId',
       element: (
         <RequireAuth>
-          <CharacterPage />
+          <SuspenseRoute>
+            <CharacterPage />
+          </SuspenseRoute>
         </RequireAuth>
       ),
     },
