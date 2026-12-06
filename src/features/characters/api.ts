@@ -2,11 +2,15 @@ import { db } from '@/lib/db';
 import type { Character } from '@/features/chronicles/types';
 import type {
   CharacterBundle,
+  CharacterContainer,
+  CharacterItem,
   CharacterLogEntry,
   CharacterSkill,
   CharacterStats,
   CharacterStatus,
   CharacterTechnique,
+  ContainerKind,
+  ItemType,
   SkillKey,
   TechniqueDifficulty,
   TechniqueRank,
@@ -272,6 +276,115 @@ export async function addStatus(
 
 export async function deleteStatus(statusId: string): Promise<void> {
   const { error } = await db().from('character_statuses').delete().eq('id', statusId);
+  if (error) {
+    throw error;
+  }
+}
+
+export interface ContainerInput {
+  name: string;
+  kind: ContainerKind;
+  capacity?: number | null;
+  sort_order?: number;
+}
+
+export async function createContainer(
+  characterId: string,
+  input: ContainerInput,
+): Promise<CharacterContainer> {
+  const { data, error } = await db()
+    .from('character_containers')
+    .insert({
+      character_id: characterId,
+      name: input.name,
+      kind: input.kind,
+      capacity: input.capacity ?? null,
+      sort_order: input.sort_order ?? 0,
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterContainer;
+}
+
+export async function updateContainer(
+  containerId: string,
+  patch: Partial<ContainerInput>,
+): Promise<CharacterContainer> {
+  const { data, error } = await db()
+    .from('character_containers')
+    .update(patch)
+    .eq('id', containerId)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterContainer;
+}
+
+export async function deleteContainer(containerId: string): Promise<void> {
+  const { error } = await db().from('character_containers').delete().eq('id', containerId);
+  if (error) {
+    throw error;
+  }
+}
+
+export interface ItemInput {
+  name: string;
+  item_type: ItemType;
+  container_id: string | null;
+  description?: string | null;
+  quantity: number;
+  weight: number;
+  equipped: boolean;
+  modifiers: Record<string, unknown>;
+  sort_order?: number;
+}
+
+export async function createItem(characterId: string, input: ItemInput): Promise<CharacterItem> {
+  const { data, error } = await db()
+    .from('character_items')
+    .insert({
+      character_id: characterId,
+      name: input.name,
+      item_type: input.item_type,
+      container_id: input.container_id,
+      description: input.description ?? null,
+      quantity: input.quantity,
+      weight: input.weight,
+      equipped: input.equipped,
+      modifiers: input.modifiers,
+      sort_order: input.sort_order ?? 0,
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterItem;
+}
+
+export async function updateItem(
+  itemId: string,
+  patch: Partial<ItemInput>,
+): Promise<CharacterItem> {
+  const { data, error } = await db()
+    .from('character_items')
+    .update(patch)
+    .eq('id', itemId)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterItem;
+}
+
+export async function deleteItem(itemId: string): Promise<void> {
+  const { error } = await db().from('character_items').delete().eq('id', itemId);
   if (error) {
     throw error;
   }

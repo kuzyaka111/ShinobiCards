@@ -20,6 +20,9 @@ export type TechniqueDifficulty =
   | 'extreme'
   | 'impossible';
 
+export type ItemType = 'weapon' | 'armor' | 'consumable' | 'tool' | 'material' | 'other';
+export type ContainerKind = 'belt_pouch' | 'backpack' | 'other';
+
 export interface CharacterStats {
   character_id: string;
   body: number;
@@ -94,7 +97,7 @@ export interface CharacterContainer {
   id: string;
   character_id: string;
   name: string;
-  kind: string;
+  kind: ContainerKind;
   capacity: number | null;
   sort_order: number;
 }
@@ -104,7 +107,7 @@ export interface CharacterItem {
   character_id: string;
   container_id: string | null;
   name: string;
-  item_type: string;
+  item_type: ItemType;
   description: string | null;
   quantity: number;
   weight: number;
@@ -169,4 +172,26 @@ export const TECHNIQUE_DIFFICULTY_LABELS: Record<TechniqueDifficulty, string> = 
   hard: 'Сложная',
   extreme: 'Экстремальная',
   impossible: 'Невозможная',
+};
+
+export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
+  weapon: 'Оружие',
+  armor: 'Броня',
+  consumable: 'Расходник',
+  tool: 'Инструмент',
+  material: 'Материал',
+  other: 'Прочее',
+};
+
+export const CONTAINER_KIND_LABELS: Record<ContainerKind, string> = {
+  belt_pouch: 'Поясная сумка',
+  backpack: 'Рюкзак',
+  other: 'Другое',
+};
+
+export const MODIFIER_LABELS: Record<string, string> = {
+  protection: 'Защита',
+  speed: 'Скорость',
+  ap: 'ОД',
+  damage: 'Урон',
 };

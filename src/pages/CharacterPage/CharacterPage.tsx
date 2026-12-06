@@ -40,6 +40,7 @@ import { ResourcePanel } from './ResourcePanel';
 import { AttributesPanel } from './AttributesPanel';
 import { SkillsPanel } from './SkillsPanel';
 import { TechniquesPanel } from './TechniquesPanel';
+import { EquipmentPanel } from './EquipmentPanel';
 import { CharacterLog } from './CharacterLog';
 import styles from './CharacterPage.module.css';
 
@@ -404,6 +405,13 @@ export function CharacterPage() {
           )}
         </Panel>
       </div>
+
+      <EquipmentPanel
+        characterId={characterId}
+        bundle={bundle}
+        canEdit={canEdit}
+        onChanged={refresh}
+      />
 
       <Panel title="Журнал" scroll>
         <CharacterLog entries={logQuery.data ?? []} loading={logQuery.isLoading} />
