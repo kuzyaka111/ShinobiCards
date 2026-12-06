@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, Trash2, Upload } from 'lucide-react';
 import clsx from 'clsx';
 import { listArchiveEntries } from '@/features/archive/api';
+import { db } from '@/lib/db';
 import type { ArchiveEntry } from '@/features/chronicles/types';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Button } from '@/shared/ui/Button/Button';
@@ -33,6 +34,25 @@ const TYPE_TONES: Record<ArchiveEntry['type'], 'info' | 'success' | 'warning'> =
 
 export function ArchivePage() {
   const [params, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const client = db();
+    const channel = client.channel('archive-content-changes');
+    for (const table of ['techniques', 'traits', 'characters'] as const) {
+      channel.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ['archive'] });
+        },
+      );
+    }
+    channel.subscribe();
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const tab: 'active' | 'trash' = params.get('trash') === '1' ? 'trash' : 'active';
   const search = params.get('q') ?? '';

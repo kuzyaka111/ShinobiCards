@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -12,6 +12,7 @@ import {
   type CodexEntry,
 } from '@/features/codex/api';
 import { getCodexAdminStatus } from '@/features/codex/admin-api';
+import { db } from '@/lib/db';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import { Button } from '@/shared/ui/Button/Button';
@@ -32,6 +33,7 @@ const WIKI_LINK_PREFIX = '#codex/';
 export function CodexPage() {
   const { toast } = useToast();
   const [params, setParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [entryEditor, setEntryEditor] = useState<{ entry?: CodexEntry } | null>(null);
   const [categoryEditor, setCategoryEditor] = useState<{ category?: CodexCategory } | null>(null);
@@ -58,6 +60,23 @@ export function CodexPage() {
     queryFn: getCodexAdminStatus,
   });
   const isAdmin = adminQuery.data?.is_admin ?? false;
+
+  useEffect(() => {
+    const client = db();
+    const channel = client.channel('codex-content-changes');
+    const invalidate = () => {
+      void queryClient.invalidateQueries({ queryKey: ['codex-categories'] });
+      void queryClient.invalidateQueries({ queryKey: ['codex-entries'] });
+      void queryClient.invalidateQueries({ queryKey: ['codex-all-entries'] });
+    };
+    for (const table of ['codex_categories', 'codex_entries'] as const) {
+      channel.on('postgres_changes', { event: '*', schema: 'public', table }, invalidate);
+    }
+    channel.subscribe();
+    return () => {
+      void client.removeChannel(channel);
+    };
+  }, [queryClient]);
 
   const categoriesQuery = useQuery({
     queryKey: ['codex-categories'],
