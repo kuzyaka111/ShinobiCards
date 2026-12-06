@@ -19,6 +19,7 @@ import {
 } from '@/features/characters/api';
 import { useAuth } from '@/features/auth/useAuth';
 import { db } from '@/lib/db';
+import { openCharacterInNewTab } from '@/lib/paths';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import { Button } from '@/shared/ui/Button/Button';
@@ -168,7 +169,7 @@ export function ChroniclePage() {
       {
         id: 'open',
         label: 'Открыть лист',
-        onSelect: () => navigate(`/characters/${character.id}`),
+        onSelect: () => openCharacterInNewTab(character.id),
       },
     ];
     if (isGm) {
@@ -190,7 +191,7 @@ export function ChroniclePage() {
       }
     }
     return items;
-  }, [menu, isGm, navigate, npcMutation]);
+  }, [menu, isGm, npcMutation]);
 
   if (chronicleQuery.isLoading) {
     return <Skeleton height="240px" />;

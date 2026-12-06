@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Search, Trash2, Upload } from 'lucide-react';
+import clsx from 'clsx';
 import { listArchiveEntries } from '@/features/archive/api';
+import { openCharacterInNewTab } from '@/lib/paths';
 import type { ArchiveEntry } from '@/features/chronicles/types';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Button } from '@/shared/ui/Button/Button';
@@ -105,7 +107,15 @@ export function ArchivePage() {
             )}
             {!entriesQuery.isLoading &&
               entries.map((entry) => (
-                <tr key={`${entry.type}-${entry.id}`} className={styles.row}>
+                <tr
+                  key={`${entry.type}-${entry.id}`}
+                  className={clsx(styles.row, entry.type === 'character' && styles.rowClickable)}
+                  onClick={() => {
+                    if (entry.type === 'character') {
+                      openCharacterInNewTab(entry.id);
+                    }
+                  }}
+                >
                   <td className={styles.nameCell}>
                     <span className={styles.name}>{entry.name}</span>
                   </td>

@@ -536,6 +536,13 @@ begin
 
   return jsonb_build_object(
     'character', to_jsonb(v_character),
+    'permissions', jsonb_build_object(
+      'can_edit', public.can_edit_character(p_character_id),
+      'is_gm', case
+        when v_character.scope = 'chronicle' then public.is_chronicle_gm(v_character.chronicle_id)
+        else false
+      end
+    ),
     'stats', (select to_jsonb(s) from public.character_stats s where s.character_id = p_character_id),
     'skills', coalesce((select jsonb_agg(to_jsonb(s) order by s.skill_key) from public.character_skills s where s.character_id = p_character_id), '[]'::jsonb),
     'techniques', coalesce((select jsonb_agg(to_jsonb(t) order by t.sort_order, t.name) from public.character_techniques t where t.character_id = p_character_id), '[]'::jsonb),

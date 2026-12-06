@@ -31,7 +31,10 @@ export interface Character {
   is_npc: boolean;
   abandoned_at: string | null;
   is_secret: boolean;
+  clan: string | null;
+  status: string | null;
   art_path: string | null;
+  ryo: number;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

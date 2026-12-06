@@ -1,0 +1,39 @@
+.input {
+  width: 56px;
+  min-height: 28px;
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.input:hover:not(:disabled) {
+  border-color: var(--color-border-soft);
+  background: var(--color-surface);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  background: var(--color-surface);
+}
+
+.input:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}

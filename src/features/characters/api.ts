@@ -1,8 +1,19 @@
 import { db } from '@/lib/db';
 import type { Character } from '@/features/chronicles/types';
+import type {
+  CharacterBundle,
+  CharacterLogEntry,
+  CharacterSkill,
+  CharacterStats,
+  CharacterStatus,
+  CharacterTechnique,
+  SkillKey,
+  TechniqueDifficulty,
+  TechniqueRank,
+} from './bundle';
 
 const CHARACTER_FIELDS =
-  'id, code, name, created_by, owner_id, scope, chronicle_id, archive_character_id, is_npc, abandoned_at, is_secret, art_path, created_at, updated_at, deleted_at';
+  'id, code, name, created_by, owner_id, scope, chronicle_id, archive_character_id, is_npc, abandoned_at, is_secret, clan, status, art_path, ryo, created_at, updated_at, deleted_at';
 
 export async function listChronicleCharacters(chronicleId: string): Promise<Character[]> {
   const { data, error } = await db()
@@ -94,4 +105,221 @@ export async function returnCharacterToPlayer(
     throw error;
   }
   return data as Character;
+}
+
+export type ResourceField =
+  | 'health_current'
+  | 'chakra_current'
+  | 'yin_current'
+  | 'yang_current'
+  | 'nature_current'
+  | 'ap_current'
+  | 'reaction_current'
+  | 'luck_points_current';
+
+export async function applyResourceDelta(
+  characterId: string,
+  field: ResourceField,
+  delta: number,
+): Promise<CharacterStats> {
+  const { data, error } = await db().rpc('apply_resource_delta', {
+    p_character_id: characterId,
+    p_field: field,
+    p_delta: delta,
+  });
+  if (error) {
+    throw error;
+  }
+  return data as CharacterStats;
+}
+
+export async function getCharacterBundle(characterId: string): Promise<CharacterBundle> {
+  const { data, error } = await db().rpc('get_character_bundle', { p_character_id: characterId });
+  if (error) {
+    throw error;
+  }
+  return data as CharacterBundle;
+}
+
+export type CharacterPatch = Partial<Pick<Character, 'name' | 'clan' | 'status' | 'ryo'>>;
+
+export async function updateCharacter(characterId: string, patch: CharacterPatch): Promise<Character> {
+  const { data, error } = await db()
+    .from('characters')
+    .update(patch)
+    .eq('id', characterId)
+    .select(CHARACTER_FIELDS)
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as Character;
+}
+
+export type StatsPatch = Partial<
+  Omit<CharacterStats, 'character_id' | 'version' | 'updated_at'>
+>;
+
+export async function updateStats(characterId: string, patch: StatsPatch): Promise<CharacterStats> {
+  const { data, error } = await db()
+    .from('character_stats')
+    .update(patch)
+    .eq('character_id', characterId)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterStats;
+}
+
+export async function updateSkill(
+  characterId: string,
+  skillKey: SkillKey,
+  patch: Partial<Pick<CharacterSkill, 'mod' | 'rank' | 'xp'>>,
+): Promise<CharacterSkill> {
+  const { data, error } = await db()
+    .from('character_skills')
+    .update(patch)
+    .eq('character_id', characterId)
+    .eq('skill_key', skillKey)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterSkill;
+}
+
+export interface NewTechniqueInput {
+  name: string;
+  rank: TechniqueRank;
+  difficulty: TechniqueDifficulty;
+  ap_cost: number;
+  chakra_cost: number;
+  level: number;
+  description: string;
+  elements?: string[];
+}
+
+export async function addTechnique(
+  characterId: string,
+  input: NewTechniqueInput,
+): Promise<CharacterTechnique> {
+  const { data, error } = await db()
+    .from('character_techniques')
+    .insert({
+      character_id: characterId,
+      name: input.name,
+      rank: input.rank,
+      difficulty: input.difficulty,
+      ap_cost: input.ap_cost,
+      chakra_cost: input.chakra_cost,
+      level: input.level,
+      description: input.description,
+      elements: input.elements ?? [],
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterTechnique;
+}
+
+export async function updateTechnique(
+  techniqueId: string,
+  patch: Partial<Omit<CharacterTechnique, 'id' | 'character_id'>>,
+): Promise<CharacterTechnique> {
+  const { data, error } = await db()
+    .from('character_techniques')
+    .update(patch)
+    .eq('id', techniqueId)
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterTechnique;
+}
+
+export async function deleteTechnique(techniqueId: string): Promise<void> {
+  const { error } = await db().from('character_techniques').delete().eq('id', techniqueId);
+  if (error) {
+    throw error;
+  }
+}
+
+export async function addStatus(
+  characterId: string,
+  input: { name: string; kind: string; description?: string },
+): Promise<CharacterStatus> {
+  const { data, error } = await db()
+    .from('character_statuses')
+    .insert({
+      character_id: characterId,
+      name: input.name,
+      kind: input.kind,
+      description: input.description ?? null,
+    })
+    .select('*')
+    .single();
+  if (error) {
+    throw error;
+  }
+  return data as CharacterStatus;
+}
+
+export async function deleteStatus(statusId: string): Promise<void> {
+  const { error } = await db().from('character_statuses').delete().eq('id', statusId);
+  if (error) {
+    throw error;
+  }
+}
+
+export async function applyTechnique(techniqueId: string): Promise<{ stats: CharacterStats }> {
+  const { data, error } = await db().rpc('apply_technique', {
+    p_character_technique_id: techniqueId,
+  });
+  if (error) {
+    throw error;
+  }
+  return data as { stats: CharacterStats };
+}
+
+export async function listCharacterLog(characterId: string, limit = 30): Promise<CharacterLogEntry[]> {
+  const { data, error } = await db()
+    .from('character_log_entries')
+    .select('*')
+    .eq('character_id', characterId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) {
+    throw error;
+  }
+  return (data ?? []) as CharacterLogEntry[];
+}
+
+export async function updateArchiveFromCharacter(
+  characterId: string,
+): Promise<{ archive_character_id: string }> {
+  const { data, error } = await db().rpc('update_archive_from_character', {
+    p_character_id: characterId,
+  });
+  if (error) {
+    throw error;
+  }
+  return data as { archive_character_id: string };
+}
+
+export async function createArchiveCopyFromCharacter(
+  characterId: string,
+): Promise<{ archive_character_id: string }> {
+  const { data, error } = await db().rpc('create_archive_copy_from_character', {
+    p_character_id: characterId,
+  });
+  if (error) {
+    throw error;
+  }
+  return data as { archive_character_id: string };
 }

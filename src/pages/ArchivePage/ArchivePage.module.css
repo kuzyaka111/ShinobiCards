@@ -52,12 +52,15 @@
 }
 
 .row {
-  cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
 .row:hover {
   background: var(--color-panel-strong);
+}
+
+.rowClickable {
+  cursor: pointer;
 }
 
 .nameCell {
