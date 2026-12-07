@@ -32,13 +32,14 @@
 24. E2E на реальном Supabase (26/26): Auth, создание Хроники и членства, персонажи, ресурсы, RLS для посторонних, `join_code`, Realtime, Storage (upload/sign, приватность), Кодекс-админ.
 25. Auth URL Configuration: `site_url = https://kuzyaka111.github.io/ShinobiCards/`, redirect allow-list с `localhost:5173`.
 26. PGlite smoke-тест прогоняет все миграции; `typecheck`, `lint`, `test` (13/13), `build` зелёные.
+27. Секреты GitHub Actions добавлены; PR-проверки (`ci.yml`), `migrate.yml` и `deploy.yml` зелёные.
+28. GitHub Pages включён (репозиторий переведён в public), сайт https://kuzyaka111.github.io/ShinobiCards/ открывается; регистрация и вход проверены в браузере. Для бесплатного Supabase включено авто-подтверждение email.
 
 ## Следующие шаги
 
-1. Настроить секреты GitHub Actions: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_DB_URL`.
-2. Запушить ветку, влить в `main`, проверить деплой Pages и `migrate.yml`.
-3. Полировка адаптива и E2E-сценарии из дизайн-документа.
-4. Отозвать Management API PAT и сменить пароль БД после настройки.
+1. Полировка адаптива и E2E-сценарии из дизайн-документа.
+2. Визард предметов (v1.1), затем отложенные таланты и боевой пайплайн.
+3. Отозвать Management API PAT и сменить пароль БД, обновив секрет `SUPABASE_DB_URL`.
 
 ## Проверки
 
@@ -49,4 +50,4 @@ npm test
 npm run build
 ```
 
-SQL проверен на PGlite (Postgres WASM) со стабами `auth`, `storage`, `crypt`; RLS-поведение дополнительно проверяется на реальном Supabase после создания проекта.
+SQL проверен на PGlite (Postgres WASM) со стабами `auth`, `storage`, `crypt`; RLS-поведение проверено на реальном Supabase (26/26 E2E).
