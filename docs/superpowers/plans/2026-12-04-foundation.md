@@ -27,12 +27,18 @@
 19. Zod-схемы импорта Архива (полный envelope и bare `data`) и юнит-тесты на валидные/невалидные payload'ы.
 20. Query-параметры: Архив (`?trash=1&q=...&type=...`), Кодекс (`?category=slug&entry=slug`); горизонтальный скролл таблицы Архива; актуализирован README.
 21. Realtime для контента: `techniques`, `traits`, `codex_categories`, `codex_entries` в publication; Архив и Кодекс обновляются без перезагрузки.
+22. Реальный проект Supabase `dpucwnkwzctnaaykwjvp`: миграции `0001`–`0015` применены; `supabase/config.jsonc` (CLI v3) добавлен в репозиторий.
+23. Исправления, найденные на реальном окружении: `0013` — `search_path` для pgcrypto; `0014` — политики SELECT для `INSERT ... RETURNING` (PostgREST `Prefer: return=representation`); `0015` — политика загрузки арта (поле `owner` заполняется после WITH CHECK).
+24. E2E на реальном Supabase (26/26): Auth, создание Хроники и членства, персонажи, ресурсы, RLS для посторонних, `join_code`, Realtime, Storage (upload/sign, приватность), Кодекс-админ.
+25. Auth URL Configuration: `site_url = https://kuzyaka111.github.io/ShinobiCards/`, redirect allow-list с `localhost:5173`.
+26. PGlite smoke-тест прогоняет все миграции; `typecheck`, `lint`, `test` (13/13), `build` зелёные.
 
 ## Следующие шаги
 
-1. Полировка адаптива и E2E-сценарии из дизайн-документа.
-2. Создать проект Supabase, заполнить `.env.local`, накатить миграции, проверить RLS/Realtime/Storage на реальном окружении.
-3. Настроить секреты GitHub Actions: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_DB_URL`.
+1. Настроить секреты GitHub Actions: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_DB_URL`.
+2. Запушить ветку, влить в `main`, проверить деплой Pages и `migrate.yml`.
+3. Полировка адаптива и E2E-сценарии из дизайн-документа.
+4. Отозвать Management API PAT и сменить пароль БД после настройки.
 
 ## Проверки
 
