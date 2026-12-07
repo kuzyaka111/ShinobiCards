@@ -5,6 +5,7 @@
 - Клиент: React + TypeScript + Vite + React Router + TanStack Query + Zustand + Zod.
 - Backend: Supabase (Auth, Postgres + RLS, Realtime, Storage).
 - Хостинг: GitHub Pages.
+- Демо: https://kuzyaka111.github.io/ShinobiCards/
 
 ## Документы
 
@@ -56,7 +57,8 @@ where id = true;
 1. Приложение собирается в `dist/` с `VITE_BASE_PATH=/ShinobiCards/` и публикуется на GitHub Pages (`deploy.yml`). SPA-фолбэк — `404.html`.
 2. Миграции накатывает `migrate.yml` через `supabase db push --remote "$SUPABASE_DB_URL"`. Для hosted-проекта берите pooler-строку (`aws-0-<region>.pooler.supabase.com:5432`), прямой `db.<ref>.supabase.co` доступен только по IPv6.
 3. В Supabase Dashboard → Authentication → URL Configuration укажите Site URL страницы на Pages и добавьте `http://localhost:5173/**` в Redirect URLs.
-4. Арт хранится в приватном bucket `character-art`; доступ — только через signed URL.
+4. Для бесплатного проекта без собственного SMTP включено авто-подтверждение email (`mailer_autoconfirm = true`), иначе письма подтверждения упираются в лимит встроенного почтовика.
+5. Арт хранится в приватном bucket `character-art`; доступ — только через signed URL.
 
 ## GitHub Actions
 
@@ -99,6 +101,7 @@ supabase/
 - Кодекс: три панели, Markdown, `[[slug]]`, полнотекстовый поиск, админ-редактор по паролю;
 - темы, масштаб, отключение анимаций, код-сплиттинг маршрутов;
 - реальный Supabase: миграции `0001`–`0015`, RLS, Realtime, Storage, Auth URL Configuration;
-- E2E-проверка на реальном проекте: 26/26 сценариев (Auth, Хроники, персонажи, RLS, Realtime, Storage, Кодекс).
+- E2E-проверка на реальном проекте: 26/26 сценариев (Auth, Хроники, персонажи, RLS, Realtime, Storage, Кодекс);
+- задеплоено на GitHub Pages, регистрация и вход проверены на живом сайте.
 
-Дальше: секреты GitHub Actions и первый деплой Pages, полировка адаптива, визард предметов (v1.1) и отложенные таланты/боевой пайплайн.
+Дальше: полировка адаптива, визард предметов (v1.1) и отложенные таланты/боевой пайплайн.
