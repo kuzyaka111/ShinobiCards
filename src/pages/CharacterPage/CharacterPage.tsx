@@ -21,10 +21,13 @@ import {
 import type {
   CharacterSkill,
   CharacterStats,
+  CharacterStatus,
   CharacterTechnique,
   SkillKey,
 } from '@/features/characters/bundle';
+import { markLocalCharacterChange } from '@/features/characters/realtime';
 import { characterStatus } from '@/features/chronicles/types';
+import type { Character } from '@/features/chronicles/types';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import { Button } from '@/shared/ui/Button/Button';
@@ -36,6 +39,7 @@ import { TextInput } from '@/shared/ui/Field/Field';
 import { Tabs } from '@/shared/ui/Tabs/Tabs';
 import { useToast } from '@/shared/ui/Toast/useToast';
 import { useCharacterBundle } from './useCharacterBundle';
+import { characterBundleKey, characterLogKey, patchCharacterBundle } from './bundleCache';
 import { ResourcePanel } from './ResourcePanel';
 import { CharacterArtPanel } from './CharacterArtPanel';
 import { AttributesPanel } from './AttributesPanel';
@@ -75,29 +79,46 @@ export function CharacterPage() {
   const bundle = bundleQuery.data;
 
   const logQuery = useQuery({
-    queryKey: ['character-log', characterId],
+    queryKey: characterLogKey(characterId),
     queryFn: () => listCharacterLog(characterId),
     enabled: Boolean(characterId),
   });
 
-  const bundleKey = ['character-bundle', characterId];
-  const logKey = ['character-log', characterId];
+  function markLocal() {
+    markLocalCharacterChange(characterId);
+  }
+
+  function patchBundle(updater: Parameters<typeof patchCharacterBundle>[2]) {
+    patchCharacterBundle(queryClient, characterId, updater);
+  }
+
+  function refreshLog() {
+    void queryClient.invalidateQueries({ queryKey: characterLogKey(characterId) });
+  }
 
   function refresh() {
-    void queryClient.invalidateQueries({ queryKey: bundleKey });
-    void queryClient.invalidateQueries({ queryKey: logKey });
+    markLocal();
+    void queryClient.invalidateQueries({ queryKey: characterBundleKey(characterId) });
+    refreshLog();
   }
 
   const resourceMutation = useMutation({
     mutationFn: ({ field, delta }: { field: ResourceField; delta: number }) =>
       applyResourceDelta(characterId, field, delta),
-    onSuccess: refresh,
+    onSuccess: (stats) => {
+      markLocal();
+      patchBundle((current) => ({ ...current, stats }));
+      refreshLog();
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   });
 
   const statsMutation = useMutation({
     mutationFn: (patch: Partial<CharacterStats>) => updateStats(characterId, patch),
-    onSuccess: refresh,
+    onSuccess: (stats) => {
+      markLocal();
+      patchBundle((current) => ({ ...current, stats }));
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   });
 
@@ -109,15 +130,25 @@ export function CharacterPage() {
       skillKey: SkillKey;
       patch: Partial<Pick<CharacterSkill, 'mod' | 'rank' | 'xp'>>;
     }) => updateSkill(characterId, skillKey, patch),
-    onSuccess: refresh,
+    onSuccess: (skill) => {
+      markLocal();
+      patchBundle((current) => ({
+        ...current,
+        skills: current.skills.map((item) =>
+          item.skill_key === skill.skill_key ? skill : item,
+        ),
+      }));
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   });
 
   const addStatusMutation = useMutation({
     mutationFn: (input: { name: string; kind: string; description?: string }) =>
       addStatus(characterId, input),
-    onSuccess: () => {
-      refresh();
+    onSuccess: (status: CharacterStatus) => {
+      markLocal();
+      patchBundle((current) => ({ ...current, statuses: [...current.statuses, status] }));
+      refreshLog();
       toast('Статус добавлен', 'success');
     },
     onError: (error: Error) => toast(error.message, 'error'),
@@ -125,19 +156,25 @@ export function CharacterPage() {
 
   const deleteStatusMutation = useMutation({
     mutationFn: (statusId: string) => deleteStatus(statusId),
-    onSuccess: refresh,
+    onSuccess: (_data, statusId) => {
+      markLocal();
+      patchBundle((current) => ({
+        ...current,
+        statuses: current.statuses.filter((status) => status.id !== statusId),
+      }));
+      refreshLog();
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   });
 
   const applyTechniqueMutation = useMutation({
     mutationFn: (technique: CharacterTechnique) => applyTechnique(technique.id),
     onSuccess: (result) => {
-      refresh();
+      markLocal();
       if (result.stats) {
-        queryClient.setQueryData(bundleKey, (current: typeof bundle) =>
-          current ? { ...current, stats: result.stats } : current,
-        );
+        patchBundle((current) => ({ ...current, stats: result.stats }));
       }
+      refreshLog();
       toast('Техника применена', 'success');
     },
     onError: (error: Error) => {
@@ -153,8 +190,12 @@ export function CharacterPage() {
 
   const addTechniqueMutation = useMutation({
     mutationFn: (input: NewTechniqueInput) => addTechnique(characterId, input),
-    onSuccess: () => {
-      refresh();
+    onSuccess: (technique) => {
+      markLocal();
+      patchBundle((current) => ({
+        ...current,
+        techniques: [...current.techniques, technique],
+      }));
       toast('Техника добавлена', 'success');
     },
     onError: (error: Error) => toast(error.message, 'error'),
@@ -162,8 +203,12 @@ export function CharacterPage() {
 
   const deleteTechniqueMutation = useMutation({
     mutationFn: (technique: CharacterTechnique) => deleteTechnique(technique.id),
-    onSuccess: () => {
-      refresh();
+    onSuccess: (_data, technique) => {
+      markLocal();
+      patchBundle((current) => ({
+        ...current,
+        techniques: current.techniques.filter((item) => item.id !== technique.id),
+      }));
       toast('Техника удалена', 'success');
     },
     onError: (error: Error) => toast(error.message, 'error'),
@@ -177,8 +222,9 @@ export function CharacterPage() {
         status: form.status.trim() || null,
         ryo: Math.max(0, Math.trunc(form.ryo)),
       }),
-    onSuccess: () => {
-      refresh();
+    onSuccess: (character: Character) => {
+      markLocal();
+      patchBundle((current) => ({ ...current, character }));
       setEditOpen(false);
       toast('Персонаж обновлён', 'success');
     },

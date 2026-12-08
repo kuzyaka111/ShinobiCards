@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Search, Trash2, Upload } from 'lucide-react';
 import clsx from 'clsx';
 import { listArchiveEntries } from '@/features/archive/api';
@@ -39,23 +39,48 @@ export function ArchivePage() {
   useEffect(() => {
     const client = db();
     const channel = client.channel('archive-content-changes');
-    for (const table of ['techniques', 'traits', 'characters'] as const) {
+    let timer: number | null = null;
+
+    // Only archive characters belong to this list. Chronicle sheets change all
+    // the time during play and must not refresh the Archive on every click.
+    function scheduleInvalidate() {
+      if (timer !== null) {
+        return;
+      }
+      timer = window.setTimeout(() => {
+        timer = null;
+        void queryClient.invalidateQueries({ queryKey: ['archive'] });
+      }, 250);
+    }
+
+    for (const table of ['techniques', 'traits'] as const) {
       channel.on(
         'postgres_changes',
         { event: '*', schema: 'public', table },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: ['archive'] });
-        },
+        scheduleInvalidate,
       );
     }
+    channel.on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'characters', filter: 'scope=eq.archive' },
+      scheduleInvalidate,
+    );
     channel.subscribe();
     return () => {
+      if (timer !== null) {
+        window.clearTimeout(timer);
+      }
       void client.removeChannel(channel);
     };
   }, [queryClient]);
 
   const tab: 'active' | 'trash' = params.get('trash') === '1' ? 'trash' : 'active';
-  const search = params.get('q') ?? '';
+  const searchParam = params.get('q') ?? '';
+  const [searchState, setSearchState] = useState({ value: searchParam, source: searchParam });
+  if (searchState.source !== searchParam) {
+    setSearchState({ value: searchParam, source: searchParam });
+  }
+  const search = searchState.value;
   const typeParam = params.get('type');
   const type: 'all' | ArchiveEntry['type'] =
     typeParam === 'technique' || typeParam === 'character' || typeParam === 'trait'
@@ -79,6 +104,27 @@ export function ArchivePage() {
     );
   }
 
+  useEffect(() => {
+    if (search === searchParam) {
+      return;
+    }
+    const timeout = window.setTimeout(() => {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          if (search) {
+            next.set('q', search);
+          } else {
+            next.delete('q');
+          }
+          return next;
+        },
+        { replace: true },
+      );
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [search, searchParam, setParams]);
+
   const [addOpen, setAddOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -86,13 +132,14 @@ export function ArchivePage() {
   const [editing, setEditing] = useState<ArchiveEntry | null>(null);
 
   const filters = useMemo(
-    () => ({ tab, search, types: type === 'all' ? [] : [type] }),
-    [tab, search, type],
+    () => ({ tab, search: searchParam, types: type === 'all' ? [] : [type] }),
+    [tab, searchParam, type],
   );
 
   const entriesQuery = useQuery({
     queryKey: ['archive', filters],
     queryFn: () => listArchiveEntries(filters),
+    placeholderData: keepPreviousData,
   });
 
   const entries = entriesQuery.data ?? [];
@@ -124,7 +171,9 @@ export function ArchivePage() {
           <TextInput
             placeholder="Поиск по названию…"
             value={search}
-            onChange={(event) => updateParams({ q: event.target.value || null })}
+            onChange={(event) =>
+              setSearchState({ value: event.target.value, source: searchParam })
+            }
             aria-label="Поиск по названию"
           />
         </div>

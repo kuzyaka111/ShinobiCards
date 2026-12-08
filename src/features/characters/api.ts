@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { currentUserId } from '@/lib/supabase';
 import type { Character } from '@/features/chronicles/types';
 import type {
   CharacterBundle,
@@ -41,12 +42,7 @@ export interface CreateCharacterInput {
 
 export async function createCharacter(input: CreateCharacterInput): Promise<Character> {
   const client = db();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-  if (!user) {
-    throw new Error('Требуется вход');
-  }
+  const userId = await currentUserId();
 
   const scope = input.chronicleId ? 'chronicle' : 'archive';
   const { data, error } = await client
@@ -54,8 +50,8 @@ export async function createCharacter(input: CreateCharacterInput): Promise<Char
     .insert({
       name: input.name,
       code: generateCharacterCode(),
-      created_by: user.id,
-      owner_id: user.id,
+      created_by: userId,
+      owner_id: userId,
       scope,
       chronicle_id: input.chronicleId ?? null,
       is_npc: input.isNpc ?? false,

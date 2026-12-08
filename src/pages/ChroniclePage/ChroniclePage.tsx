@@ -73,13 +73,21 @@ export function ChroniclePage() {
     enabled: Boolean(chronicleId),
   });
 
-  const isGm = chronicleQuery.data?.gm_id === user?.id;
-
+  // Loaded together with the chronicle instead of after it: the role decides
+  // whether the GM-only settings request is needed, but the member list itself
+  // does not depend on it.
   const membersQuery = useQuery({
     queryKey: ['chronicle-members', chronicleId],
     queryFn: () => listChronicleMembers(chronicleId),
-    enabled: Boolean(chronicleId) && Boolean(isGm),
+    enabled: Boolean(chronicleId),
   });
+
+  const isGm =
+    chronicleQuery.data?.gm_id === user?.id ||
+    (membersQuery.data?.some(
+      (member) => member.user_id === user?.id && member.role === 'gm',
+    ) ??
+      false);
 
   const settingsQuery = useQuery({
     queryKey: ['chronicle-settings', chronicleId],
