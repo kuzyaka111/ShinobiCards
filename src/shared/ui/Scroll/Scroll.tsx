@@ -33,6 +33,8 @@ export interface ScrollProps {
   actions?: ReactNode;
   /** Ярлык под названием: сворачивает свиток и разворачивает его с другим содержимым. */
   tab?: ScrollTab;
+  /** Закреплённая полоса внизу листа (не прокручивается вместе с содержимым). */
+  footer?: ReactNode;
   className?: string;
   bodyClassName?: string;
   ref?: Ref<ScrollHandle>;
@@ -63,6 +65,7 @@ export function Scroll({
   fill = false,
   actions,
   tab,
+  footer,
   className,
   bodyClassName,
   ref,
@@ -223,6 +226,7 @@ export function Scroll({
 
       <div ref={sheetRef} className={styles.sheet} inert={!open}>
         <div className={clsx(styles.paper, bodyClassName)}>{children}</div>
+        {footer && <div className={styles.footer}>{footer}</div>}
       </div>
 
       <div className={styles.bottomRod} aria-hidden="true">

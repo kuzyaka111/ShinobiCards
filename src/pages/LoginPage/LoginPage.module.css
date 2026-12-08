@@ -27,18 +27,16 @@
 }
 
 .card {
-  position: relative;
+  width: 100%;
+  max-width: 440px;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.45));
+}
+
+.cardBody {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  width: 100%;
-  max-width: 420px;
-  padding: var(--space-8) var(--space-6) var(--space-6);
-  border: var(--border-width) solid var(--color-border);
-  border-top: 4px solid var(--color-header);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
+  padding: var(--space-6) var(--space-6) var(--space-6);
 }
 
 .brand {
@@ -78,12 +76,12 @@
   font-size: var(--text-sm);
 }
 
-.card .tabs {
+.cardBody .tabs {
   display: flex;
   width: 100%;
 }
 
-.card .tabs > button {
+.cardBody .tabs > button {
   flex: 1;
 }
 

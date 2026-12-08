@@ -4,6 +4,7 @@ import { useAuth } from '@/features/auth/useAuth';
 import { Button } from '@/shared/ui/Button/Button';
 import { TextInput } from '@/shared/ui/Field/Field';
 import { Tabs } from '@/shared/ui/Tabs/Tabs';
+import { Scroll } from '@/shared/ui/Scroll/Scroll';
 import styles from './LoginPage.module.css';
 
 type Mode = 'login' | 'register';
@@ -58,12 +59,12 @@ export function LoginPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.card}>
+      <h1 className="sr-only">ShinobiCards — вход</h1>
+      <Scroll title="ShinobiCards" collapsible={false} className={styles.card} bodyClassName={styles.cardBody}>
         <div className={styles.brand}>
           <span className={styles.logo} aria-hidden="true">
             忍
           </span>
-          <h1 className={styles.title}>ShinobiCards</h1>
           <p className={styles.subtitle}>Хроники, Архив и Кодекс в одном месте</p>
         </div>
 
@@ -127,7 +128,7 @@ export function LoginPage() {
             {mode === 'login' ? 'Войти' : 'Создать аккаунт'}
           </Button>
         </form>
-      </div>
+      </Scroll>
     </div>
   );
 }

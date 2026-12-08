@@ -214,7 +214,9 @@
 }
 
 .fill > .sheet {
+  display: flex;
   flex: 1;
+  flex-direction: column;
 }
 
 .fill[data-state='closed'] > .sheet {
@@ -236,8 +238,19 @@
 }
 
 .fill .paper {
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+}
+
+.footer {
+  --color-row: var(--color-scroll-row);
+  --color-row-hover: var(--color-scroll-row-hover);
+
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+  border-top: var(--border-width) dashed color-mix(in srgb, var(--color-border) 45%, transparent);
+  background: var(--color-scroll-sheet);
 }
 
 .scroll:has(.tab) .paper {
