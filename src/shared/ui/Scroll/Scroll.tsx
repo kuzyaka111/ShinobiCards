@@ -89,23 +89,34 @@ export function Scroll({
     const sheet = sheetRef.current;
     animationRef.current?.cancel();
     animationRef.current = null;
+    // Мерить конечную высоту нужно в обычном (растянутом) состоянии листа.
+    // Это layout-эффект, до отрисовки, — пользователь этого кадра не видит.
+    sheet?.style.removeProperty('height');
+    setRolling(false);
     if (!canAnimate(sheet)) {
       busyRef.current = false;
       return;
     }
     const height = sheet.getBoundingClientRect().height;
     setRolling(true);
+    // Пока анимация не стартовала (первый кадр), высоту держит инлайн-стиль —
+    // иначе лист мелькнул бы целиком.
+    sheet.style.height = '0px';
     const animation = sheet.animate([{ height: '0px' }, { height: `${height}px` }], {
       duration: scrollDuration(),
       easing: 'cubic-bezier(0.3, 0.1, 0.2, 1)',
     });
     animationRef.current = animation;
+    const finish = () => {
+      sheet.style.removeProperty('height');
+      setRolling(false);
+    };
     animation.onfinish = () => {
       animationRef.current = null;
       busyRef.current = false;
-      setRolling(false);
+      finish();
     };
-    animation.oncancel = () => setRolling(false);
+    animation.oncancel = finish;
   }, []);
 
   useLayoutEffect(() => {
@@ -115,8 +126,11 @@ export function Scroll({
         unroll();
       }
     } else {
+      // Свиток уже закрыт в DOM — теперь можно снять анимацию и флаг «катится».
       animationRef.current?.cancel();
       animationRef.current = null;
+      sheetRef.current?.style.removeProperty('height');
+      setRolling(false);
     }
   }, [open, unroll]);
 
@@ -128,16 +142,18 @@ export function Scroll({
     }
     const height = sheet.getBoundingClientRect().height;
     setRolling(true);
+    // Держим текущую высоту, пока анимация не стартовала (см. unroll).
+    sheet.style.height = `${height}px`;
     const animation = sheet.animate([{ height: `${height}px` }, { height: '0px' }], {
       duration: scrollDuration() * 0.8,
       easing: 'cubic-bezier(0.5, 0, 0.7, 0.4)',
       fill: 'forwards',
     });
     animationRef.current = animation;
-    animation.onfinish = () => {
-      setRolling(false);
-      done();
-    };
+    // Флаг «катится» не снимаем здесь: у растянутого свитка лист сразу
+    // растянулся бы обратно и мелькнул целиком до того, как React закроет
+    // свиток. Его снимают уже после закрытия (или unroll при reroll).
+    animation.onfinish = () => done();
   }, []);
 
   const openScroll = useCallback(() => {
