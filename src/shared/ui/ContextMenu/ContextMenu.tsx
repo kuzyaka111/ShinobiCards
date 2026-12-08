@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import styles from './ContextMenu.module.css';
@@ -22,6 +22,7 @@ export interface ContextMenuProps {
 export function ContextMenu({ items, position, onClose }: ContextMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [adjusted, setAdjusted] = useState<{ x: number; y: number } | null>(position);
+  const handleClose = useEffectEvent(() => onClose());
 
   useLayoutEffect(() => {
     if (!position || !menuRef.current) {
@@ -47,12 +48,12 @@ export function ContextMenu({ items, position, onClose }: ContextMenuProps) {
     }
     function handlePointerDown(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        onClose();
+        handleClose();
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        onClose();
+        handleClose();
       }
     }
     document.addEventListener('mousedown', handlePointerDown);
@@ -61,7 +62,7 @@ export function ContextMenu({ items, position, onClose }: ContextMenuProps) {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [position, onClose]);
+  }, [position]);
 
   if (!position || !adjusted) {
     return null;

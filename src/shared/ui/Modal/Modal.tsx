@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
@@ -33,6 +33,11 @@ export function Modal({
 }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  // Родители обычно передают onClose стрелкой, которая новая на каждый рендер.
+  // Если бы эффект зависел от неё, он перезапускался бы на каждую введённую
+  // букву и переносил фокус на кнопку ✕ — ввод «откидывало». Поэтому эффект
+  // зависит только от open, а свежий onClose берётся через useEffectEvent.
+  const handleClose = useEffectEvent(() => onClose());
 
   useEffect(() => {
     if (!open) {
@@ -41,13 +46,22 @@ export function Modal({
 
     previouslyFocused.current = document.activeElement as HTMLElement | null;
     const dialog = dialogRef.current;
-    const first = dialog?.querySelector<HTMLElement>(FOCUSABLE);
-    first?.focus();
+    // Если окно начинается с поля ввода — сразу в него, иначе фокус на само
+    // окно (без рамки на кнопке ✕).
+    const firstInBody = dialog?.querySelector<HTMLElement>(`.${styles.body} :is(${FOCUSABLE})`);
+    const isTextField =
+      firstInBody instanceof HTMLTextAreaElement ||
+      firstInBody instanceof HTMLSelectElement ||
+      (firstInBody instanceof HTMLInputElement &&
+        !['range', 'checkbox', 'radio', 'button', 'submit', 'file'].includes(firstInBody.type));
+    const target =
+      dialog?.querySelector<HTMLElement>('[data-autofocus]') ?? (isTextField ? firstInBody : dialog);
+    target?.focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        handleClose();
         return;
       }
 
@@ -79,9 +93,9 @@ export function Modal({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocused.current?.focus();
+      previouslyFocused.current?.focus({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) {
     return null;
@@ -99,6 +113,7 @@ export function Modal({
       <div
         ref={dialogRef}
         className={clsx(styles.dialog, styles[size], className)}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={typeof title === 'string' ? title : undefined}
