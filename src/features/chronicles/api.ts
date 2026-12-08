@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { currentUserId } from '@/lib/supabase';
 import { generateCode } from '@/lib/codes';
 import type { Chronicle, ChronicleMember, ChronicleRole } from './types';
 
@@ -12,12 +13,7 @@ export interface ChronicleSummary extends Chronicle {
 
 export async function listChronicles(): Promise<ChronicleSummary[]> {
   const client = db();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-  if (!user) {
-    return [];
-  }
+  const userId = await currentUserId();
 
   const [chroniclesResult, membersResult] = await Promise.all([
     client
@@ -25,7 +21,7 @@ export async function listChronicles(): Promise<ChronicleSummary[]> {
       .select('id, name, gm_id, join_code, created_at, updated_at, deleted_at')
       .is('deleted_at', null)
       .order('updated_at', { ascending: false }),
-    client.from('chronicle_members').select('chronicle_id, role').eq('user_id', user.id),
+    client.from('chronicle_members').select('chronicle_id, role').eq('user_id', userId),
   ]);
 
   if (chroniclesResult.error) {
@@ -41,7 +37,7 @@ export async function listChronicles(): Promise<ChronicleSummary[]> {
   }
 
   return ((chroniclesResult.data ?? []) as Chronicle[]).map((chronicle) => {
-    const isGm = chronicle.gm_id === user.id;
+    const isGm = chronicle.gm_id === userId;
     return {
       ...chronicle,
       is_gm: isGm,
@@ -73,16 +69,11 @@ async function insertWithUniqueCode(
 
 export async function createChronicle(name: string): Promise<Chronicle> {
   const client = db();
-  const {
-    data: { user },
-  } = await client.auth.getUser();
-  if (!user) {
-    throw new Error('Требуется вход');
-  }
+  const userId = await currentUserId();
 
   const chronicle = await insertWithUniqueCode(({ joinCode, gmCode }) => ({
     name,
-    gm_id: user.id,
+    gm_id: userId,
     join_code: joinCode,
     gm_code: gmCode,
   }));
@@ -90,7 +81,7 @@ export async function createChronicle(name: string): Promise<Chronicle> {
 
   const { error } = await client
     .from('chronicle_members')
-    .insert({ chronicle_id: chronicle.id, user_id: user.id, role: 'gm' });
+    .insert({ chronicle_id: chronicle.id, user_id: userId, role: 'gm' });
   if (error) {
     throw error;
   }

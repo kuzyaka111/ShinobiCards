@@ -1,4 +1,5 @@
 import { db } from '@/lib/db';
+import { currentUserId } from '@/lib/supabase';
 import { generateCode } from '@/lib/codes';
 import type { ArchiveEntry } from '@/features/chronicles/types';
 import type {
@@ -136,7 +137,7 @@ export async function listArchiveEntries(filters: ArchiveFilters): Promise<Archi
     query = query.ilike('name', `%${filters.search.trim()}%`);
   }
 
-  const { data, error } = await query.order('updated_at', { ascending: false });
+  const { data, error } = await query.order('updated_at', { ascending: false }).limit(500);
   if (error) {
     throw error;
   }
@@ -151,16 +152,6 @@ function archiveTable(type: ArchiveEntryType): 'techniques' | 'traits' | 'charac
     return 'traits';
   }
   return 'characters';
-}
-
-async function currentUserId(): Promise<string> {
-  const {
-    data: { user },
-  } = await db().auth.getUser();
-  if (!user) {
-    throw new Error('Требуется вход');
-  }
-  return user.id;
 }
 
 export interface CreateTechniqueInput {
