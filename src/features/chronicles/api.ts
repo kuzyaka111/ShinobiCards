@@ -1,7 +1,7 @@
 import { db } from '@/lib/db';
 import { currentUserId } from '@/lib/supabase';
 import { generateCode } from '@/lib/codes';
-import type { Chronicle, ChronicleMember, ChronicleRole } from './types';
+import type { Chronicle, ChronicleRole } from './types';
 
 const CHRONICLE_FIELDS =
   'id, name, gm_id, join_code, join_code_updated_at, created_at, updated_at, deleted_at';
@@ -12,38 +12,11 @@ export interface ChronicleSummary extends Chronicle {
 }
 
 export async function listChronicles(): Promise<ChronicleSummary[]> {
-  const client = db();
-  const userId = await currentUserId();
-
-  const [chroniclesResult, membersResult] = await Promise.all([
-    client
-      .from('chronicles')
-      .select('id, name, gm_id, join_code, created_at, updated_at, deleted_at')
-      .is('deleted_at', null)
-      .order('updated_at', { ascending: false }),
-    client.from('chronicle_members').select('chronicle_id, role').eq('user_id', userId),
-  ]);
-
-  if (chroniclesResult.error) {
-    throw chroniclesResult.error;
+  const { data, error } = await db().rpc('list_chronicles');
+  if (error) {
+    throw error;
   }
-  if (membersResult.error) {
-    throw membersResult.error;
-  }
-
-  const roleByChronicle = new Map<string, ChronicleRole>();
-  for (const member of (membersResult.data ?? []) as Pick<ChronicleMember, 'chronicle_id' | 'role'>[]) {
-    roleByChronicle.set(member.chronicle_id, member.role);
-  }
-
-  return ((chroniclesResult.data ?? []) as Chronicle[]).map((chronicle) => {
-    const isGm = chronicle.gm_id === userId;
-    return {
-      ...chronicle,
-      is_gm: isGm,
-      role: isGm ? 'gm' : (roleByChronicle.get(chronicle.id) ?? 'player'),
-    };
-  });
+  return (data ?? []) as ChronicleSummary[];
 }
 
 async function insertWithUniqueCode(

@@ -20,7 +20,13 @@ export interface SidebarProps {
 export function Sidebar({ open, onClose }: SidebarProps) {
   const { profile, user, signOut } = useAuth();
   const { openSettings } = useSettings();
-  const displayName = profile?.display_name ?? user?.email ?? 'Аккаунт';
+  const metadataName =
+    typeof user?.user_metadata?.display_name === 'string'
+      ? user.user_metadata.display_name
+      : undefined;
+  // The nickname from the JWT is available instantly; the profiles row only
+  // confirms it. Without this the sidebar flashes the email on every load.
+  const displayName = profile?.display_name ?? metadataName ?? user?.email ?? 'Аккаунт';
 
   return (
     <aside className={clsx(styles.sidebar, open && styles.open)} aria-label="Боковое меню">

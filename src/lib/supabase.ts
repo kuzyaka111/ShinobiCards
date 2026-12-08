@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { env } from './env';
+import { readStoredSession } from './storedSession';
 
 export const supabase: SupabaseClient | null = env
   ? createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
@@ -26,6 +27,14 @@ export function requireSupabase(): SupabaseClient {
  * the session locally is enough for building queries.
  */
 export async function currentUserId(): Promise<string> {
+  // The stored snapshot is already on disk, so the common case costs no await
+  // and never sits behind a token refresh. PostgREST refreshes on its own if
+  // the token turns out to be expired.
+  const stored = readStoredSession();
+  if (stored?.user.id) {
+    return stored.user.id;
+  }
+
   const { data } = await requireSupabase().auth.getSession();
   const id = data.session?.user.id;
   if (!id) {

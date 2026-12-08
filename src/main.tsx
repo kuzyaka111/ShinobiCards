@@ -7,15 +7,26 @@ import { SettingsProvider } from '@/features/settings/SettingsProvider';
 import { SettingsModal } from '@/features/settings/SettingsModal';
 import { ToastProvider } from '@/shared/ui/Toast/ToastProvider';
 import { router } from '@/app/router';
+import { installStaleBuildGuard } from '@/lib/staleBuild';
 import '@/styles/tokens.css';
 import '@/styles/themes.css';
 import '@/styles/global.css';
 
+installStaleBuildGuard();
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 15_000,
-      retry: 1,
+      staleTime: 60_000,
+      // Deterministic answers (RLS, validation, "not found") carry a `code`;
+      // retrying them only doubles the round trip on a slow connection.
+      retry: (failureCount, error) => {
+        if (failureCount >= 1) {
+          return false;
+        }
+        const code = (error as { code?: unknown } | null | undefined)?.code;
+        return typeof code !== 'string';
+      },
       refetchOnWindowFocus: false,
     },
   },
