@@ -4,11 +4,20 @@
   gap: var(--space-4);
 }
 
+.page > header {
+  margin-bottom: var(--space-2);
+}
+
 .toolbar {
   display: flex;
   align-items: flex-end;
   gap: var(--space-3);
   flex-wrap: wrap;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-soft);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .search {
@@ -24,39 +33,52 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   overflow-x: auto;
 }
 
 .table {
   width: 100%;
   min-width: 900px;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .table thead th {
   padding: var(--space-3) var(--space-4);
-  background: var(--color-header);
+  background: var(--gradient-header);
   border-bottom: var(--border-width) solid var(--color-border);
-  font-family: var(--font-display);
+  color: var(--color-header-text);
+  font-family: var(--font-caps);
   font-size: var(--text-sm);
   font-weight: 700;
+  letter-spacing: 0.05em;
   text-align: left;
   white-space: nowrap;
 }
 
 .table tbody td {
   padding: 0 var(--space-4);
-  height: 44px;
+  height: 48px;
   border-bottom: var(--border-width) solid var(--color-border-soft);
   font-size: var(--text-sm);
+}
+
+.table tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-text) 2.5%, transparent);
 }
 
 .row {
   transition: background-color var(--motion-fast) var(--ease-standard);
 }
 
-.row:hover {
-  background: var(--color-panel-strong);
+.row:hover td,
+.table tbody tr.row:hover:nth-child(even) td {
+  background: var(--color-row-hover);
+}
+
+.row:hover td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .rowClickable {
@@ -72,11 +94,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: 700;
 }
 
 .date {
   color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -98,17 +121,18 @@
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  min-height: 48px;
+  min-height: 52px;
   border: none;
   border-top: var(--border-width) dashed var(--color-border-soft);
   background: transparent;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+  font-weight: 700;
 }
 
 .addRow:hover {
-  background: var(--color-panel);
-  color: var(--color-text);
+  background: var(--color-row-hover);
+  color: var(--color-accent);
 }
 
 .createOptions {
@@ -118,7 +142,7 @@
 }
 
 @media (max-width: 767px) {
-  .tableWrap {
-    overflow-x: auto;
+  .toolbar {
+    padding: var(--space-3);
   }
 }

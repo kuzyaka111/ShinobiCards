@@ -1,21 +1,26 @@
 .page {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--space-12));
+  min-height: calc(100vh - var(--space-16, 80px));
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
   flex: 1;
   min-height: 0;
+  max-width: 1200px;
+}
+
+.columns > section {
+  min-height: 420px;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -24,24 +29,60 @@
 .row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  min-height: 40px;
-  padding: 0 var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius-md);
+  background: var(--color-row);
+  box-shadow: var(--shadow-sm);
   color: var(--color-text);
   text-decoration: none;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
 }
 
 .row:hover {
-  background: var(--color-panel-strong);
+  border-color: var(--color-accent);
+  background: var(--color-row-hover);
   text-decoration: none;
+  transform: translateX(2px);
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+}
+
+.monogramGm {
+  background: color-mix(in srgb, var(--color-header) 26%, transparent);
+  color: var(--color-gold);
 }
 
 .rowName {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
 }
 
 .skeletons {
@@ -53,5 +94,9 @@
 @media (max-width: 900px) {
   .columns {
     grid-template-columns: 1fr;
+  }
+
+  .columns > section {
+    min-height: 0;
   }
 }

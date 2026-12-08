@@ -1,19 +1,30 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  min-height: calc(100vh - var(--space-12));
+  gap: var(--space-6);
+  min-height: calc(100vh - 80px);
 }
 
+.page > header {
+  margin-bottom: 0;
+}
+
+/* «Табличка» с кодами — как деревянная дощечка у входа в додзё. */
 .topCard {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-8);
   flex-wrap: wrap;
-  padding: var(--space-4);
+  max-width: 1200px;
+  padding: var(--space-4) var(--space-5);
   border: var(--border-width) solid var(--color-border);
+  border-left: 4px solid var(--color-brand);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-header) 10%, transparent), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--shadow-md);
 }
 
 .codeBlock {
@@ -24,29 +35,36 @@
 
 .codeLabel {
   font-size: var(--text-xs);
+  font-weight: 700;
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.1em;
 }
 
 .codeValue {
   font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  letter-spacing: 0.12em;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.14em;
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-6);
   flex: 1;
   min-height: 0;
+  max-width: 1200px;
+}
+
+.columns > section {
+  min-height: 380px;
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -56,18 +74,57 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+  border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius-md);
+  background: var(--color-row);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
 }
 
 .row:hover {
-  background: var(--color-panel-strong);
+  border-color: var(--color-accent);
+  background: var(--color-row-hover);
+}
+
+.rowOpen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
 }
 
 .rowName {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -76,8 +133,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -85,7 +143,7 @@
 }
 
 .more:hover {
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
   color: var(--color-text);
 }
 
@@ -104,7 +162,7 @@
 .memberList {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .memberRow {
@@ -112,17 +170,18 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-3);
-  border: none;
+  border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius-md);
-  background: transparent;
+  background: var(--color-row);
   color: var(--color-text);
   text-align: left;
 }
 
 .memberRow:hover:not(:disabled) {
-  background: var(--color-panel);
+  border-color: var(--color-accent);
+  background: var(--color-row-hover);
 }
 
 .settings {
@@ -142,17 +201,30 @@
 
 .settingsLabel {
   font-size: var(--text-sm);
+  font-weight: 700;
   color: var(--color-text-muted);
 }
 
 .settingsCode {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-text) 7%, transparent);
   font-family: var(--font-mono);
   font-size: var(--text-md);
   letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 900px) {
   .columns {
     grid-template-columns: 1fr;
+  }
+
+  .columns > section {
+    min-height: 0;
+  }
+
+  .topCard {
+    gap: var(--space-4);
   }
 }

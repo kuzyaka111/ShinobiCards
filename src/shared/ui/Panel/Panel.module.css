@@ -6,25 +6,48 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
 .header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 44px;
+  min-height: 48px;
   padding: var(--space-2) var(--space-4);
-  background: var(--color-header);
-  color: var(--color-text);
+  --color-text: var(--color-header-text);
+  --color-text-muted: color-mix(in srgb, var(--color-header-text) 70%, transparent);
+  background: var(--gradient-header);
+  color: var(--color-header-text);
   border-bottom: var(--border-width) solid var(--color-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Тонкая «шнуровка свитка» под заголовком. */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-header-2) 70%, transparent) 0 10px,
+    transparent 10px 16px
+  );
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 .title {
-  font-family: var(--font-display);
+  font-family: var(--font-caps);
   font-size: var(--text-lg);
   font-weight: 700;
+  letter-spacing: 0.04em;
   line-height: 1.2;
 }
 

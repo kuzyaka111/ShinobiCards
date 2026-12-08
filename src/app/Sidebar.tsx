@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Library, ScrollText, Settings, X } from 'lucide-react';
+import { BookOpen, Library, LogOut, ScrollText, Settings, X } from 'lucide-react';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/useAuth';
 import { useSettings } from '@/features/settings/useSettings';
@@ -31,13 +31,22 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <aside className={clsx(styles.sidebar, open && styles.open)} aria-label="Боковое меню">
       <div className={styles.header}>
-        <span className={styles.brand}>ShinobiCards</span>
+        <span className={styles.brand}>
+          <span className={styles.seal} aria-hidden="true">
+            忍
+          </span>
+          <span className={styles.brandText}>
+            <span className={styles.brandName}>ShinobiCards</span>
+            <span className={styles.brandTag}>Хроники шиноби</span>
+          </span>
+        </span>
         <IconButton label="Закрыть меню" className={styles.close} onClick={onClose}>
           <X size={18} />
         </IconButton>
       </div>
 
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Разделы">
+        <span className={styles.navCaption}>Разделы</span>
         {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
@@ -64,6 +73,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             <span>Настройки</span>
           </button>
           <button type="button" className={styles.footerButton} onClick={() => void signOut()}>
+            <LogOut size={16} />
             <span>Выйти</span>
           </button>
         </div>

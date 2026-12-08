@@ -68,6 +68,7 @@ export function LoginPage() {
         </div>
 
         <Tabs
+          className={styles.tabs}
           ariaLabel="Режим авторизации"
           value={mode}
           onChange={(next) => {

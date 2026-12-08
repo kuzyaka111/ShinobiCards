@@ -39,18 +39,27 @@
   cursor: pointer;
 }
 
+.skillToggle:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
 .skillToggleActive {
   border-color: var(--color-accent);
-  background: var(--color-panel-strong);
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sectionTitle {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-3) 0 0;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-width) solid var(--color-border-soft);
   color: var(--color-text-muted);
+  font-family: var(--font-caps);
   font-size: var(--text-sm);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.06em;
 }
 
 .fileInput {

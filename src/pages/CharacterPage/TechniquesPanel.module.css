@@ -19,8 +19,10 @@
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border-soft);
+  border-left: 3px solid var(--color-brand);
   border-radius: var(--radius-md);
-  background: var(--color-panel);
+  background: var(--color-row);
+  box-shadow: var(--shadow-sm);
 }
 
 .cardHead {
@@ -40,8 +42,8 @@
 .cardName {
   flex: 1;
   overflow: hidden;
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -67,8 +69,9 @@
   gap: 2px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
   font-size: var(--text-sm);
+  font-weight: 700;
   text-align: center;
 }
 

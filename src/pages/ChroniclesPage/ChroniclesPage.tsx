@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, ScrollText } from 'lucide-react';
+import { ChevronRight, KeyRound, Plus, ScrollText } from 'lucide-react';
 import { createChronicle, joinChronicle, listChronicles, type ChronicleSummary } from '@/features/chronicles/api';
 import { useAuth } from '@/features/auth/useAuth';
 import { readQueryCache, writeQueryCache } from '@/lib/queryCache';
@@ -85,9 +85,14 @@ export function ChroniclesPage() {
         title="Хроники"
         subtitle="Кампании, в которых вы ведущий или игрок"
         actions={
-          <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCreateOpen(true)}>
-            Создать Хронику
-          </Button>
+          <>
+            <Button variant="secondary" iconLeft={<KeyRound size={16} />} onClick={() => setJoinOpen(true)}>
+              Присоединиться
+            </Button>
+            <Button variant="primary" iconLeft={<Plus size={16} />} onClick={() => setCreateOpen(true)}>
+              Создать Хронику
+            </Button>
+          </>
         }
       />
 
@@ -117,8 +122,12 @@ export function ChroniclesPage() {
               {created.map((chronicle) => (
                 <li key={chronicle.id}>
                   <Link to={`/chronicles/${chronicle.id}`} className={styles.row}>
+                    <span className={`${styles.monogram} ${styles.monogramGm}`} aria-hidden="true">
+                      {chronicle.name.slice(0, 1).toUpperCase()}
+                    </span>
                     <span className={styles.rowName}>{chronicle.name}</span>
-                    <Badge tone="success">Ведущий</Badge>
+                    <Badge tone="warning">Ведущий</Badge>
+                    <ChevronRight size={18} className={styles.chevron} />
                   </Link>
                 </li>
               ))}
@@ -151,8 +160,12 @@ export function ChroniclesPage() {
               {joined.map((chronicle) => (
                 <li key={chronicle.id}>
                   <Link to={`/chronicles/${chronicle.id}`} className={styles.row}>
+                    <span className={styles.monogram} aria-hidden="true">
+                      {chronicle.name.slice(0, 1).toUpperCase()}
+                    </span>
                     <span className={styles.rowName}>{chronicle.name}</span>
-                    <Badge>Игрок</Badge>
+                    <Badge tone="success">Игрок</Badge>
+                    <ChevronRight size={18} className={styles.chevron} />
                   </Link>
                 </li>
               ))}

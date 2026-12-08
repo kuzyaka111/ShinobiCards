@@ -14,8 +14,8 @@
 }
 
 .interactive:hover {
-  border-color: var(--color-border);
-  background: var(--color-panel);
+  border-color: var(--color-accent);
+  background: var(--color-row-hover);
 }
 
 .selected {

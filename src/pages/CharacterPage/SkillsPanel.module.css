@@ -11,7 +11,9 @@
   padding: 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .headLabel {
@@ -36,16 +38,23 @@
   grid-template-columns: minmax(0, 1fr) 52px 52px 64px;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius-md);
-  background: var(--color-panel);
+  background: var(--color-row);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--motion-fast) var(--ease-standard);
+}
+
+.row:hover {
+  border-color: var(--color-accent);
 }
 
 .name {
   overflow: hidden;
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-md);
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
