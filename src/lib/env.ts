@@ -1,14 +1,17 @@
-import { z } from 'zod';
+const url = import.meta.env.VITE_SUPABASE_URL;
+const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-const envSchema = z.object({
-  VITE_SUPABASE_URL: z.string().url(),
-  VITE_SUPABASE_ANON_KEY: z.string().min(1),
-});
+const hasUrl = typeof url === 'string' && /^https?:\/\/\S+$/i.test(url);
+const hasKey = typeof anonKey === 'string' && anonKey.trim().length > 0;
 
-const parsed = envSchema.safeParse(import.meta.env);
+export const env =
+  hasUrl && hasKey
+    ? {
+        VITE_SUPABASE_URL: url as string,
+        VITE_SUPABASE_ANON_KEY: anonKey as string,
+      }
+    : null;
 
-export const env = parsed.success ? parsed.data : null;
-
-export const envError = parsed.success
+export const envError = env
   ? null
-  : 'Не настроены VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY. Скопируйте .env.example в .env.local и заполните значения.';
+  : 'Не заданы VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY. Скопируйте .env.example в .env.local и заполните значения.';
