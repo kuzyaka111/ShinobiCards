@@ -1,0 +1,280 @@
+/*
+ * Свиток: золотой валик с деревянными ручками, бумажный лист и нижний валик.
+ * Порт компонента из прототипа «ShinobiCards — прототип».
+ */
+.scroll {
+  --rod-height: 52px;
+  --knob-width: 14px;
+  --sheet-inset: 9px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+.fill {
+  height: 100%;
+  min-height: 0;
+}
+
+.fill[data-state='closed'] {
+  height: auto;
+}
+
+/* ---------- верхний валик ---------- */
+
+.rod {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: var(--knob-width) minmax(0, 1fr) var(--knob-width);
+  align-items: center;
+  flex: none;
+  height: var(--rod-height);
+}
+
+.rodPaper {
+  --color-text: var(--color-header-text);
+  --color-text-muted: color-mix(in srgb, var(--color-header-text) 70%, transparent);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin-inline: -4px;
+  padding-inline: var(--space-4);
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 10px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-scroll-paper-shade) 85%, black) 0%,
+    var(--color-scroll-paper-shade) 6%,
+    color-mix(in srgb, var(--color-scroll-paper) 70%, white) 30%,
+    var(--color-scroll-paper) 52%,
+    var(--color-scroll-paper-shade) 90%,
+    color-mix(in srgb, var(--color-scroll-paper-shade) 70%, black) 100%
+  );
+  box-shadow: 0 3px 6px rgba(36, 31, 26, 0.28);
+}
+
+/* Витки бумаги «бегут», пока свиток сворачивается или разворачивается. */
+.rodPaper::after,
+.bottomRodPaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(60, 40, 10, 0.12) 7px 8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) linear;
+}
+
+[data-rolling='true'] .rodPaper::after,
+[data-rolling='true'] .bottomRodPaper::after {
+  opacity: 1;
+  animation: scroll-turn 0.24s linear infinite;
+}
+
+@keyframes scroll-turn {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 16px;
+  }
+}
+
+.titleButton {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.titleButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -4px;
+  border-radius: var(--radius-sm);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-header-text);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
+}
+
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---------- деревянные ручки ---------- */
+
+.knob {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: var(--knob-width);
+  height: 74%;
+  border: var(--border-width) solid color-mix(in srgb, var(--color-scroll-wood) 70%, black);
+  background: linear-gradient(
+    180deg,
+    var(--color-scroll-wood) 0%,
+    var(--color-scroll-wood-light) 35%,
+    var(--color-scroll-wood) 75%,
+    color-mix(in srgb, var(--color-scroll-wood) 70%, black) 100%
+  );
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.knobLeft {
+  border-radius: 6px 3px 3px 6px;
+}
+
+.knobRight {
+  border-radius: 3px 6px 6px 3px;
+}
+
+.knobSmall {
+  height: 100%;
+}
+
+/* ---------- ярлык под названием ---------- */
+
+.tab {
+  position: absolute;
+  top: calc(var(--rod-height) - 6px);
+  left: 50%;
+  z-index: 3;
+  min-width: 120px;
+  padding: 2px var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  transform: translateX(-50%);
+  transition:
+    opacity var(--motion-base) var(--ease-standard),
+    background-color var(--motion-fast) var(--ease-standard);
+}
+
+.tab:hover:not(:disabled) {
+  background: var(--color-row-hover);
+}
+
+.tab:disabled {
+  cursor: default;
+}
+
+[data-state='closed'] .tab {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- лист ---------- */
+
+.sheet {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  margin-inline: var(--sheet-inset);
+  overflow: hidden;
+  border-inline: var(--border-width) solid var(--color-border);
+}
+
+[data-state='closed'] > .sheet {
+  height: 0;
+  border-inline-color: transparent;
+}
+
+.fill > .sheet {
+  flex: 1;
+}
+
+.fill[data-state='closed'] > .sheet {
+  flex: none;
+}
+
+.paper {
+  /* Внутри свитка строки — светло-нефритовые, как в прототипе. */
+  --color-row: var(--color-scroll-row);
+  --color-row-hover: var(--color-scroll-row-hover);
+  --color-border-soft: color-mix(in srgb, var(--color-border) 55%, transparent);
+
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background:
+    linear-gradient(180deg, rgba(36, 31, 26, 0.18), transparent 14px),
+    linear-gradient(0deg, rgba(36, 31, 26, 0.12), transparent 10px),
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(90, 70, 40, 0.024) 3px 4px),
+    var(--color-scroll-sheet);
+}
+
+.fill .paper {
+  height: 100%;
+  overflow-y: auto;
+}
+
+.scroll:has(.tab) .paper {
+  padding-top: var(--space-8);
+}
+
+/* ---------- нижний валик ---------- */
+
+.bottomRod {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--knob-width) minmax(0, 1fr) var(--knob-width);
+  align-items: center;
+  flex: none;
+  height: 16px;
+  margin-inline: calc(var(--sheet-inset) - 6px);
+  transition: margin-top var(--motion-fast) linear;
+}
+
+[data-state='closed'] > .bottomRod {
+  margin-top: -22px;
+}
+
+.bottomRodPaper {
+  position: relative;
+  display: block;
+  height: 100%;
+  margin-inline: -3px;
+  overflow: hidden;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: 6px;
+  background: linear-gradient(
+    180deg,
+    var(--color-scroll-paper-shade) 0%,
+    color-mix(in srgb, var(--color-scroll-paper) 70%, white) 35%,
+    var(--color-scroll-paper) 60%,
+    color-mix(in srgb, var(--color-scroll-paper-shade) 75%, black) 100%
+  );
+  box-shadow: 0 2px 4px rgba(36, 31, 26, 0.3);
+}

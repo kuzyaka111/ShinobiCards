@@ -7,7 +7,7 @@ import {
   removeCharacterArt,
   uploadCharacterArt,
 } from '@/features/characters/art';
-import { Panel } from '@/shared/ui/Panel/Panel';
+import { Scroll } from '@/shared/ui/Scroll/Scroll';
 import { Button } from '@/shared/ui/Button/Button';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
 import { useToast } from '@/shared/ui/Toast/useToast';
@@ -64,7 +64,7 @@ export function CharacterArtPanel({ bundle, canEdit, onChanged }: CharacterArtPa
   const showImage = Boolean(character.art_path) && Boolean(artQuery.data) && !previewError;
 
   return (
-    <Panel title="Арт">
+    <Scroll title="Арт" defaultOpen={!character.art_path}>
       <div className={styles.body}>
         <div className={styles.portrait}>
           {showImage ? (
@@ -131,6 +131,6 @@ export function CharacterArtPanel({ bundle, canEdit, onChanged }: CharacterArtPa
         )}
         <p className={styles.hint}>PNG, JPEG, WebP или GIF. Сжимается до 800 px и 2 МБ.</p>
       </div>
-    </Panel>
+    </Scroll>
   );
 }
