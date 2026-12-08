@@ -12,7 +12,7 @@ import {
 import { deleteContainer, deleteItem, updateItem } from '@/features/characters/api';
 import { markLocalCharacterChange } from '@/features/characters/realtime';
 import { patchCharacterBundle } from './bundleCache';
-import { Panel } from '@/shared/ui/Panel/Panel';
+import { Scroll } from '@/shared/ui/Scroll/Scroll';
 import { Button } from '@/shared/ui/Button/Button';
 import { IconButton } from '@/shared/ui/IconButton/IconButton';
 import { Badge, type BadgeTone } from '@/shared/ui/Badge/Badge';
@@ -110,9 +110,8 @@ export function EquipmentPanel({ characterId, bundle, canEdit, onChanged }: Equi
   const empty = containers.length === 0 && items.length === 0;
 
   return (
-    <Panel
+    <Scroll
       title="Снаряжение"
-      scroll
       actions={
         canEdit ? (
           <div className={styles.headerActions}>
@@ -293,7 +292,7 @@ export function EquipmentPanel({ characterId, bundle, canEdit, onChanged }: Equi
             : `Предмет «${deleteTarget?.name ?? ''}» будет удалён без возможности восстановления.`}
         </p>
       </Modal>
-    </Panel>
+    </Scroll>
   );
 }
 

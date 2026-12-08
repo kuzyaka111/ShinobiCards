@@ -98,7 +98,8 @@
   padding: var(--space-2) var(--space-3);
   border: var(--border-width) solid var(--color-border-soft);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--color-row);
+  box-shadow: var(--shadow-sm);
 }
 
 .statLabel {

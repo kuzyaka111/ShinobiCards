@@ -29,20 +29,20 @@ import { markLocalCharacterChange } from '@/features/characters/realtime';
 import { characterStatus } from '@/features/chronicles/types';
 import type { Character } from '@/features/chronicles/types';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
-import { Panel } from '@/shared/ui/Panel/Panel';
+import { Scroll } from '@/shared/ui/Scroll/Scroll';
 import { Button } from '@/shared/ui/Button/Button';
 import { Badge, type BadgeTone } from '@/shared/ui/Badge/Badge';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState';
 import { Modal } from '@/shared/ui/Modal/Modal';
 import { TextInput } from '@/shared/ui/Field/Field';
-import { Tabs } from '@/shared/ui/Tabs/Tabs';
 import { useToast } from '@/shared/ui/Toast/useToast';
 import { useCharacterBundle } from './useCharacterBundle';
 import { characterBundleKey, characterLogKey, patchCharacterBundle } from './bundleCache';
 import { ResourcePanel } from './ResourcePanel';
 import { CharacterArtPanel } from './CharacterArtPanel';
-import { AttributesPanel } from './AttributesPanel';
+import { AttributesPanel, type AttributesView } from './AttributesPanel';
+import { getCharacterArtUrl } from '@/features/characters/art';
 import { SkillsPanel } from './SkillsPanel';
 import { TechniquesPanel } from './TechniquesPanel';
 import { EquipmentPanel } from './EquipmentPanel';
@@ -71,12 +71,22 @@ export function CharacterPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [rightTab, setRightTab] = useState<RightTab>('skills');
+  const [attributesView, setAttributesView] = useState<AttributesView>('attributes');
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState<EditForm>({ name: '', clan: '', status: '', ryo: 0 });
   const [copyPromptOpen, setCopyPromptOpen] = useState(false);
 
   const bundleQuery = useCharacterBundle(characterId);
   const bundle = bundleQuery.data;
+  const artPath = bundle?.character.art_path ?? null;
+
+  // Тот же ключ, что и в CharacterArtPanel: подписанная ссылка берётся из общего кэша.
+  const artUrlQuery = useQuery({
+    queryKey: ['character-art-url', bundle?.character.id, artPath],
+    queryFn: () => getCharacterArtUrl(artPath as string),
+    enabled: Boolean(artPath),
+    staleTime: 50 * 60 * 1000,
+  });
 
   const logQuery = useQuery({
     queryKey: characterLogKey(characterId),
@@ -367,9 +377,7 @@ export function CharacterPage() {
 
       <div className={styles.layout}>
         <div className={styles.column}>
-          <CharacterArtPanel bundle={bundle} canEdit={canEdit} onChanged={refresh} />
-
-          <Panel title="Показатели" scroll>
+          <Scroll title="Показатели">
             <ResourcePanel
               bundle={bundle}
               canEdit={canEdit}
@@ -379,9 +387,9 @@ export function CharacterPage() {
               onAddStatus={(input) => addStatusMutation.mutateAsync(input).then(() => undefined)}
               onDeleteStatus={(id) => deleteStatusMutation.mutate(id)}
             />
-          </Panel>
+          </Scroll>
 
-          <Panel title="Действия">
+          <Scroll title="Действия">
             <div className={styles.actions}>
               <Button
                 variant="secondary"
@@ -403,33 +411,36 @@ export function CharacterPage() {
                 <span className={styles.walletValue}>{character.ryo}</span>
               </div>
             </div>
-          </Panel>
+          </Scroll>
+
+          <CharacterArtPanel bundle={bundle} canEdit={canEdit} onChanged={refresh} />
         </div>
 
-        <Panel title="Характеристики" scroll>
+        <Scroll
+          title={attributesView === 'attributes' ? 'Характеристики' : 'Черты'}
+          tab={{
+            label: attributesView === 'attributes' ? 'Черты' : 'Характеристики',
+            onSelect: () =>
+              setAttributesView((view) => (view === 'attributes' ? 'traits' : 'attributes')),
+          }}
+        >
           <AttributesPanel
+            view={attributesView}
+            artUrl={artUrlQuery.data ?? null}
             bundle={bundle}
             canEdit={canEdit}
             pendingField={statsMutation.isPending ? String(Object.keys(statsMutation.variables ?? {})[0] ?? '') : null}
             onStatCommit={handleStatCommit}
             onEditCharacter={openEdit}
           />
-        </Panel>
+        </Scroll>
 
-        <Panel
-          title="Навыки и техники"
-          scroll
-          actions={
-            <Tabs
-              ariaLabel="Раздел навыков"
-              value={rightTab}
-              onChange={setRightTab}
-              items={[
-                { value: 'skills', label: 'Навыки' },
-                { value: 'techniques', label: 'Техники' },
-              ]}
-            />
-          }
+        <Scroll
+          title={rightTab === 'skills' ? 'Навыки' : 'Техники'}
+          tab={{
+            label: rightTab === 'skills' ? 'Техники' : 'Навыки',
+            onSelect: () => setRightTab((tab) => (tab === 'skills' ? 'techniques' : 'skills')),
+          }}
         >
           {rightTab === 'skills' ? (
             <SkillsPanel
@@ -452,7 +463,7 @@ export function CharacterPage() {
               onDelete={(technique) => deleteTechniqueMutation.mutate(technique)}
             />
           )}
-        </Panel>
+        </Scroll>
       </div>
 
       <EquipmentPanel
@@ -462,9 +473,9 @@ export function CharacterPage() {
         onChanged={refresh}
       />
 
-      <Panel title="Журнал" scroll>
+      <Scroll title="Журнал" defaultOpen={false}>
         <CharacterLog entries={logQuery.data ?? []} loading={logQuery.isLoading} />
-      </Panel>
+      </Scroll>
 
       <Modal
         open={editOpen}

@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Pencil } from 'lucide-react';
 import type { CharacterBundle, CharacterStats } from '@/features/characters/bundle';
 import { InlineNumber } from '@/shared/ui/InlineNumber/InlineNumber';
-import { Tabs } from '@/shared/ui/Tabs/Tabs';
 import { Button } from '@/shared/ui/Button/Button';
 import styles from './AttributesPanel.module.css';
 
@@ -21,11 +20,13 @@ const TRAIT_GROUPS: { kind: string; label: string }[] = [
   { kind: 'disadvantage', label: 'Недостатки' },
 ];
 
-type AttributesTab = 'attributes' | 'traits';
+export type AttributesView = 'attributes' | 'traits';
 
 type AttributeField = 'body' | 'intellect' | 'perception' | 'luck';
 
 interface AttributesPanelProps {
+  view: AttributesView;
+  artUrl?: string | null;
   bundle: CharacterBundle;
   canEdit: boolean;
   pendingField: string | null;
@@ -34,13 +35,14 @@ interface AttributesPanelProps {
 }
 
 export function AttributesPanel({
+  view,
+  artUrl,
   bundle,
   canEdit,
   pendingField,
   onStatCommit,
   onEditCharacter,
 }: AttributesPanelProps) {
-  const [tab, setTab] = useState<AttributesTab>('attributes');
   const { character, stats } = bundle;
 
   const traitsByKind = useMemo(() => {
@@ -58,21 +60,11 @@ export function AttributesPanel({
 
   return (
     <div className={styles.panel}>
-      <Tabs
-        ariaLabel="Раздел характеристик"
-        value={tab}
-        onChange={setTab}
-        items={[
-          { value: 'attributes', label: 'Характеристики' },
-          { value: 'traits', label: 'Черты' },
-        ]}
-      />
-
-      {tab === 'attributes' ? (
+      {view === 'attributes' ? (
         <div className={styles.attributes}>
           <div className={styles.art}>
-            {character.art_path?.startsWith('http') ? (
-              <img className={styles.artImage} src={character.art_path} alt={`Арт: ${character.name}`} />
+            {artUrl ? (
+              <img className={styles.artImage} src={artUrl} alt={`Арт: ${character.name}`} />
             ) : (
               <span className={styles.artInitial} aria-hidden="true">
                 {character.name.slice(0, 1).toUpperCase()}
