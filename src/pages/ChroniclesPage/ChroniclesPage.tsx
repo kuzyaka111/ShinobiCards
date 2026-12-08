@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, ScrollText } from 'lucide-react';
-import { createChronicle, joinChronicle, listChronicles } from '@/features/chronicles/api';
+import { createChronicle, joinChronicle, listChronicles, type ChronicleSummary } from '@/features/chronicles/api';
 import { useAuth } from '@/features/auth/useAuth';
+import { readQueryCache, writeQueryCache } from '@/lib/queryCache';
 import { useToast } from '@/shared/ui/Toast/useToast';
 import { PageHeader } from '@/shared/ui/PageHeader/PageHeader';
 import { Panel } from '@/shared/ui/Panel/Panel';
@@ -15,6 +16,14 @@ import { Badge } from '@/shared/ui/Badge/Badge';
 import { Skeleton } from '@/shared/ui/Skeleton/Skeleton';
 import styles from './ChroniclesPage.module.css';
 
+// A day-old list is still useful as an instant first paint: React Query
+// revalidates it in the background right away.
+const CHRONICLES_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
+
+function chroniclesCacheKey(userId: string): string {
+  return `chronicles.${userId}`;
+}
+
 export function ChroniclesPage() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -23,8 +32,25 @@ export function ChroniclesPage() {
   const [joinOpen, setJoinOpen] = useState(false);
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
+  const userId = user?.id ?? null;
 
-  const chroniclesQuery = useQuery({ queryKey: ['chronicles'], queryFn: listChronicles });
+  const [cachedChronicles] = useState(() =>
+    userId ? readQueryCache<ChronicleSummary[]>(chroniclesCacheKey(userId), CHRONICLES_CACHE_MAX_AGE) : null,
+  );
+
+  const chroniclesQuery = useQuery({
+    queryKey: ['chronicles', userId],
+    queryFn: async () => {
+      const rows = await listChronicles();
+      if (userId) {
+        writeQueryCache(chroniclesCacheKey(userId), rows);
+      }
+      return rows;
+    },
+    enabled: Boolean(userId),
+    initialData: cachedChronicles?.data,
+    initialDataUpdatedAt: cachedChronicles?.at,
+  });
 
   const createMutation = useMutation({
     mutationFn: createChronicle,

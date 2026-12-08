@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { readStoredSession } from '@/lib/storedSession';
 import { AuthContext, type Profile } from './auth-context';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<Session | null>(() => readStoredSession());
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(Boolean(supabase));
+  // Only block the router when there is no stored session to render from.
+  const [loading, setLoading] = useState(() => Boolean(supabase) && readStoredSession() === null);
   const profileRequestedFor = useRef<string | null>(null);
+  const bootSession = useRef<Session | null>(session);
 
   const loadProfile = useCallback(async (userId: string, force = false) => {
     if (!supabase) {
@@ -35,6 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
+
+    // Start the profile request from the stored snapshot so the sidebar can
+    // show the nickname without waiting for getSession() to resolve.
+    if (bootSession.current?.user.id) {
+      void loadProfile(bootSession.current.user.id);
+    }
 
     supabase.auth
       .getSession()
