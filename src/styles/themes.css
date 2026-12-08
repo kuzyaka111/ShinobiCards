@@ -1,48 +1,92 @@
+/*
+ * «Свиток шиноби»: бумага васи, тушь, золото фонарей, нефрит и киноварь печати.
+ * Компоненты используют только семантические токены, тема меняет значения.
+ */
 :root,
 [data-theme='light'] {
   color-scheme: light;
 
-  --color-bg: #f4efe6;
-  --color-surface: #fffdf8;
-  --color-surface-raised: #ffffff;
-  --color-panel: #e6f2e4;
-  --color-panel-strong: #cfe8cb;
-  --color-header: #f2c94c;
-  --color-sidebar: #f0d9c2;
-  --color-border: #2f2a24;
-  --color-border-soft: #d8cdbf;
-  --color-text: #241f1a;
-  --color-text-muted: #6b6258;
-  --color-accent: #3e7b4f;
-  --color-accent-hover: #32663f;
-  --color-danger: #b3452f;
-  --color-warning: #b7791f;
+  --color-bg: #efe6d6;
+  --color-bg-glow-1: rgba(233, 185, 73, 0.22);
+  --color-bg-glow-2: rgba(47, 107, 79, 0.12);
+  --color-surface: #fbf7ef;
+  --color-surface-raised: #fffdf8;
+  --color-panel: #f3efe2;
+  --color-panel-strong: #e2ead6;
+  --color-row: #fffdf6;
+  --color-row-hover: #eef4e6;
+
+  --color-header: #e9b949;
+  --color-header-2: #d99a2b;
+  --color-header-text: #2b1f0c;
+
+  --color-sidebar: #1d1915;
+  --color-sidebar-raised: #29231d;
+  --color-sidebar-text: #efe6d6;
+  --color-sidebar-muted: #a89a86;
+  --color-sidebar-border: #3a3128;
+
+  --color-border: #4a3f33;
+  --color-border-soft: #d9ccb6;
+  --color-text: #231c15;
+  --color-text-muted: #6e6253;
+  --color-accent: #2f6b4f;
+  --color-accent-hover: #255a41;
+  --color-accent-text: #ffffff;
+  --color-brand: #c2412d;
+  --color-gold: #b7862a;
+  --color-danger: #b3402c;
+  --color-warning: #a86f17;
   --color-success: #2f7d4a;
-  --color-info: #2f6f8f;
-  --color-focus: #2f6f8f;
-  --color-overlay: rgba(36, 31, 26, 0.48);
+  --color-info: #2d6a8c;
+  --color-focus: #2d6a8c;
+  --color-overlay: rgba(29, 25, 21, 0.55);
+
+  --shadow-sm: 0 1px 2px rgba(43, 31, 12, 0.1), 0 1px 1px rgba(43, 31, 12, 0.06);
+  --shadow-md: 0 6px 16px rgba(43, 31, 12, 0.12), 0 2px 4px rgba(43, 31, 12, 0.08);
+  --shadow-lg: 0 18px 40px rgba(43, 31, 12, 0.22), 0 4px 10px rgba(43, 31, 12, 0.1);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --color-bg: #16130f;
-  --color-surface: #211c17;
-  --color-surface-raised: #2a241e;
-  --color-panel: #1e2a20;
-  --color-panel-strong: #2a3b2c;
-  --color-header: #c9a227;
-  --color-sidebar: #2a2119;
-  --color-border: #4a4038;
-  --color-border-soft: #3a322b;
-  --color-text: #f3ede3;
-  --color-text-muted: #b3a79a;
-  --color-accent: #7fc08e;
-  --color-accent-hover: #95d3a3;
+  --color-bg: #12100d;
+  --color-bg-glow-1: rgba(201, 154, 46, 0.1);
+  --color-bg-glow-2: rgba(111, 191, 142, 0.06);
+  --color-surface: #1c1814;
+  --color-surface-raised: #25201a;
+  --color-panel: #191612;
+  --color-panel-strong: #243027;
+  --color-row: #221d18;
+  --color-row-hover: #26302a;
+
+  --color-header: #c99a2e;
+  --color-header-2: #a8761c;
+  --color-header-text: #1b1307;
+
+  --color-sidebar: #0c0a08;
+  --color-sidebar-raised: #1a1612;
+  --color-sidebar-text: #efe6d6;
+  --color-sidebar-muted: #8f8372;
+  --color-sidebar-border: #2a241d;
+
+  --color-border: #3f362c;
+  --color-border-soft: #2f2821;
+  --color-text: #f1e9dc;
+  --color-text-muted: #a99d8c;
+  --color-accent: #6fbf8e;
+  --color-accent-hover: #8ad3a6;
+  --color-accent-text: #0f1a13;
+  --color-brand: #d9563f;
+  --color-gold: #d9ab47;
   --color-danger: #e07a5f;
   --color-warning: #e0b35f;
   --color-success: #7fc08e;
   --color-info: #7fb6d0;
   --color-focus: #7fb6d0;
-  --color-overlay: rgba(0, 0, 0, 0.64);
+  --color-overlay: rgba(0, 0, 0, 0.66);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.6);
 }

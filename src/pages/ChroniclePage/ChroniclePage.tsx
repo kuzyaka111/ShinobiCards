@@ -414,7 +414,17 @@ function CharacterList({
                 onOpenMenu(character, { x: event.clientX, y: event.clientY });
               }}
             >
-              <span className={styles.rowName}>{character.name}</span>
+              <button
+                type="button"
+                className={styles.rowOpen}
+                title="Открыть лист в новой вкладке"
+                onClick={() => openCharacterInNewTab(character.id)}
+              >
+                <span className={styles.monogram} aria-hidden="true">
+                  {character.name.slice(0, 1).toUpperCase()}
+                </span>
+                <span className={styles.rowName}>{character.name}</span>
+              </button>
               <Badge tone={meta.tone}>{meta.label}</Badge>
               <button
                 type="button"

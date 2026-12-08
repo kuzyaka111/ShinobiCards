@@ -126,7 +126,7 @@
 .modifierChip {
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--color-panel-strong);
+  background: var(--color-row-hover);
   color: var(--color-text);
   font-size: var(--text-xs);
   font-weight: 600;

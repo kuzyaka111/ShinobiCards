@@ -12,7 +12,7 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  background: var(--color-panel);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
 
 .iconButton:disabled {
@@ -37,7 +37,8 @@
 
 .default {
   border-color: var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-sm);
 }
 
 .danger {
