@@ -223,6 +223,15 @@
   flex: none;
 }
 
+/*
+ * Растянутый лист (flex: 1) игнорирует анимацию высоты — свиток «прыгал».
+ * Пока он катится, лист не растягивается, и анимация высоты работает;
+ * конечная высота анимации равна растянутой, поэтому в конце нет скачка.
+ */
+.fill[data-rolling='true'] > .sheet {
+  flex: none;
+}
+
 .paper {
   /* Внутри свитка строки — светло-нефритовые, как в прототипе. */
   --color-row: var(--color-scroll-row);
@@ -267,7 +276,6 @@
   flex: none;
   height: 16px;
   margin-inline: calc(var(--sheet-inset) - 6px);
-  transition: margin-top var(--motion-fast) linear;
 }
 
 [data-state='closed'] > .bottomRod {

@@ -105,6 +105,7 @@ export function Scroll({
       busyRef.current = false;
       setRolling(false);
     };
+    animation.oncancel = () => setRolling(false);
   }, []);
 
   useLayoutEffect(() => {
