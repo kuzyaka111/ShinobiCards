@@ -22,6 +22,9 @@ export interface CodexEntry {
 const CATEGORY_FIELDS = 'id, slug, title, description, sort_order';
 const ENTRY_FIELDS =
   'id, category_id, slug, title, body_md, sort_order, is_published, updated_at';
+const ENTRY_INDEX_FIELDS = 'id, category_id, slug, title, sort_order, is_published, updated_at';
+
+export type CodexEntryIndex = Omit<CodexEntry, 'body_md'>;
 
 export async function listCodexCategories(): Promise<CodexCategory[]> {
   const { data, error } = await db()
@@ -58,6 +61,49 @@ export async function listAllCodexEntries(): Promise<CodexEntry[]> {
     throw error;
   }
   return (data ?? []) as CodexEntry[];
+}
+
+/**
+ * Lightweight article index for the sidebar and wiki links. Article bodies can
+ * be long, so they are fetched only for the opened article.
+ */
+export async function listCodexIndex(): Promise<CodexEntryIndex[]> {
+  const { data, error } = await db()
+    .from('codex_entries')
+    .select(ENTRY_INDEX_FIELDS)
+    .order('sort_order', { ascending: true });
+  if (error) {
+    throw error;
+  }
+  return (data ?? []) as CodexEntryIndex[];
+}
+
+/**
+ * Server-side search keeps the initial page light: the full text is scanned
+ * only after the reader stops typing.
+ */
+export async function searchCodexEntries(
+  rawTerm: string,
+  includeUnpublished = false,
+): Promise<CodexEntryIndex[]> {
+  const term = rawTerm.trim().replace(/[(),]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!term) {
+    return [];
+  }
+  let query = db()
+    .from('codex_entries')
+    .select(ENTRY_INDEX_FIELDS)
+    .or(`title.ilike.%${term}%,slug.ilike.%${term}%,body_md.ilike.%${term}%`)
+    .order('sort_order', { ascending: true })
+    .limit(50);
+  if (!includeUnpublished) {
+    query = query.eq('is_published', true);
+  }
+  const { data, error } = await query;
+  if (error) {
+    throw error;
+  }
+  return (data ?? []) as CodexEntryIndex[];
 }
 
 export async function getCodexEntry(id: string): Promise<CodexEntry> {

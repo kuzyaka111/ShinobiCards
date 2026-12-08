@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Package, Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import {
   CONTAINER_KIND_LABELS,
@@ -10,6 +10,8 @@ import {
   type CharacterItem,
 } from '@/features/characters/bundle';
 import { deleteContainer, deleteItem, updateItem } from '@/features/characters/api';
+import { markLocalCharacterChange } from '@/features/characters/realtime';
+import { patchCharacterBundle } from './bundleCache';
 import { Panel } from '@/shared/ui/Panel/Panel';
 import { Button } from '@/shared/ui/Button/Button';
 import { IconButton } from '@/shared/ui/IconButton/IconButton';
@@ -40,6 +42,7 @@ type DeleteTarget = { kind: 'container' | 'item'; id: string; name: string };
 
 export function EquipmentPanel({ characterId, bundle, canEdit, onChanged }: EquipmentPanelProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [containerEditor, setContainerEditor] = useState<{ container?: CharacterContainer } | null>(
     null,
   );
@@ -78,7 +81,13 @@ export function EquipmentPanel({ characterId, bundle, canEdit, onChanged }: Equi
 
   const equipMutation = useMutation({
     mutationFn: (item: CharacterItem) => updateItem(item.id, { equipped: !item.equipped }),
-    onSuccess: onChanged,
+    onSuccess: (item) => {
+      markLocalCharacterChange(characterId);
+      patchCharacterBundle(queryClient, characterId, (current) => ({
+        ...current,
+        items: current.items.map((entry) => (entry.id === item.id ? item : entry)),
+      }));
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   });
 

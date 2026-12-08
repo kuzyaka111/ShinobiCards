@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BookOpen, Pencil, Plus, ShieldCheck } from 'lucide-react';
 import {
-  listAllCodexEntries,
+  getCodexEntry,
   listCodexCategories,
-  listCodexEntries,
+  listCodexIndex,
+  searchCodexEntries,
   type CodexCategory,
   type CodexEntry,
+  type CodexEntryIndex,
 } from '@/features/codex/api';
 import { getCodexAdminStatus } from '@/features/codex/admin-api';
 import { db } from '@/lib/db';
@@ -35,6 +37,7 @@ export function CodexPage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [entryEditor, setEntryEditor] = useState<{ entry?: CodexEntry } | null>(null);
   const [categoryEditor, setCategoryEditor] = useState<{ category?: CodexCategory } | null>(null);
 
@@ -66,8 +69,9 @@ export function CodexPage() {
     const channel = client.channel('codex-content-changes');
     const invalidate = () => {
       void queryClient.invalidateQueries({ queryKey: ['codex-categories'] });
-      void queryClient.invalidateQueries({ queryKey: ['codex-entries'] });
-      void queryClient.invalidateQueries({ queryKey: ['codex-all-entries'] });
+      void queryClient.invalidateQueries({ queryKey: ['codex-index'] });
+      void queryClient.invalidateQueries({ queryKey: ['codex-entry'] });
+      void queryClient.invalidateQueries({ queryKey: ['codex-search'] });
     };
     for (const table of ['codex_categories', 'codex_entries'] as const) {
       channel.on('postgres_changes', { event: '*', schema: 'public', table }, invalidate);
@@ -78,18 +82,37 @@ export function CodexPage() {
     };
   }, [queryClient]);
 
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setSearchTerm(search.trim());
+    }, 250);
+    return () => window.clearTimeout(timeout);
+  }, [search]);
+
   const categoriesQuery = useQuery({
     queryKey: ['codex-categories'],
     queryFn: listCodexCategories,
   });
 
-  const allEntriesQuery = useQuery({
-    queryKey: ['codex-all-entries'],
-    queryFn: listAllCodexEntries,
+  const indexQuery = useQuery({
+    queryKey: ['codex-index'],
+    queryFn: listCodexIndex,
+  });
+
+  const searching = searchTerm.length > 0;
+
+  const searchQuery = useQuery({
+    queryKey: ['codex-search', searchTerm, isAdmin],
+    queryFn: () => searchCodexEntries(searchTerm, isAdmin),
+    enabled: searching,
+    placeholderData: keepPreviousData,
   });
 
   const categories = useMemo(() => categoriesQuery.data ?? [], [categoriesQuery.data]);
-  const allEntries = useMemo(() => allEntriesQuery.data ?? [], [allEntriesQuery.data]);
+  const allEntries = useMemo<CodexEntryIndex[]>(
+    () => indexQuery.data ?? [],
+    [indexQuery.data],
+  );
 
   const requestedCategorySlug = params.get('category');
   const requestedEntrySlug = params.get('entry');
@@ -112,33 +135,27 @@ export function CodexPage() {
 
   const activeCategoryId = activeCategory?.id ?? null;
 
-  const entriesQuery = useQuery({
-    queryKey: ['codex-entries', activeCategoryId, isAdmin],
-    queryFn: () => listCodexEntries(activeCategoryId as string, isAdmin),
-    enabled: Boolean(activeCategoryId),
-  });
+  const entries = useMemo(
+    () => allEntries.filter((entry) => entry.category_id === activeCategoryId),
+    [allEntries, activeCategoryId],
+  );
 
-  const entries = useMemo(() => entriesQuery.data ?? [], [entriesQuery.data]);
+  const visibleEntries = searching ? (searchQuery.data ?? []) : entries;
 
-  const trimmedSearch = search.trim().toLowerCase();
-  const searching = trimmedSearch.length > 0;
-
-  const visibleEntries = useMemo(() => {
-    if (!searching) {
-      return entries;
-    }
-    return allEntries.filter(
-      (entry) =>
-        entry.title.toLowerCase().includes(trimmedSearch) ||
-        entry.slug.toLowerCase().includes(trimmedSearch) ||
-        entry.body_md.toLowerCase().includes(trimmedSearch),
-    );
-  }, [allEntries, entries, searching, trimmedSearch]);
-
-  const activeEntry =
+  const activeEntryMeta =
     visibleEntries.find((entry) => entry.slug === requestedEntrySlug) ??
     visibleEntries[0] ??
     null;
+  const activeEntryId = activeEntryMeta?.id ?? null;
+
+  const entryQuery = useQuery({
+    queryKey: ['codex-entry', activeEntryId],
+    queryFn: () => getCodexEntry(activeEntryId as string),
+    enabled: Boolean(activeEntryId),
+  });
+
+  // `activeEntry` holds the full markdown body; the list keeps only metadata.
+  const activeEntry = entryQuery.data ?? null;
 
   function navigateToSlug(rawSlug: string) {
     const slug = rawSlug.trim().toLowerCase();
@@ -151,7 +168,7 @@ export function CodexPage() {
     updateParams({ category: category?.slug ?? null, entry: target.slug }, false);
   }
 
-  function openEntry(entry: CodexEntry) {
+  function openEntry(entry: CodexEntryIndex) {
     const category = categories.find((item) => item.id === entry.category_id);
     updateParams({ category: category?.slug ?? null, entry: entry.slug }, false);
   }
@@ -272,7 +289,7 @@ export function CodexPage() {
             ) : undefined
           }
         >
-          {entriesQuery.isLoading || (searching && allEntriesQuery.isLoading) ? (
+          {indexQuery.isLoading || (searching && searchQuery.isLoading) ? (
             <Skeleton height="120px" />
           ) : visibleEntries.length === 0 ? (
             <p className={styles.muted}>
@@ -304,7 +321,7 @@ export function CodexPage() {
         </Panel>
 
         <Panel
-          title={activeEntry?.title ?? 'Статья'}
+          title={activeEntryMeta?.title ?? 'Статья'}
           scroll
           className={styles.content}
           actions={
@@ -319,39 +336,43 @@ export function CodexPage() {
             ) : undefined
           }
         >
-          {activeEntry ? (
+          {activeEntryMeta ? (
             <article className={styles.markdown}>
-              {!activeEntry.is_published && (
+              {!activeEntryMeta.is_published && (
                 <p>
                   <Badge tone="warning">Черновик — виден только администратору</Badge>
                 </p>
               )}
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  a: ({ href, children }) => {
-                    if (href?.startsWith(WIKI_LINK_PREFIX)) {
-                      const slug = decodeURIComponent(href.slice(WIKI_LINK_PREFIX.length));
+              {activeEntry ? (
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  components={{
+                    a: ({ href, children }) => {
+                      if (href?.startsWith(WIKI_LINK_PREFIX)) {
+                        const slug = decodeURIComponent(href.slice(WIKI_LINK_PREFIX.length));
+                        return (
+                          <button
+                            type="button"
+                            className={styles.wikiLink}
+                            onClick={() => navigateToSlug(slug)}
+                          >
+                            {children}
+                          </button>
+                        );
+                      }
                       return (
-                        <button
-                          type="button"
-                          className={styles.wikiLink}
-                          onClick={() => navigateToSlug(slug)}
-                        >
+                        <a href={href} target="_blank" rel="noreferrer noopener">
                           {children}
-                        </button>
+                        </a>
                       );
-                    }
-                    return (
-                      <a href={href} target="_blank" rel="noreferrer noopener">
-                        {children}
-                      </a>
-                    );
-                  },
-                }}
-              >
-                {markdown}
-              </ReactMarkdown>
+                    },
+                  }}
+                >
+                  {markdown}
+                </ReactMarkdown>
+              ) : (
+                <Skeleton height="160px" />
+              )}
             </article>
           ) : (
             <EmptyState
@@ -384,7 +405,7 @@ export function CodexPage() {
   );
 }
 
-function renderWikiLinks(body: string, allEntries: CodexEntry[]): string {
+function renderWikiLinks(body: string, allEntries: CodexEntryIndex[]): string {
   return body.replace(
     /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
     (_match, rawSlug: string, customLabel?: string) => {
