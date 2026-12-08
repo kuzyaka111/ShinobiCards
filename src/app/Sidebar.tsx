@@ -32,8 +32,9 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     <aside className={clsx(styles.sidebar, open && styles.open)} aria-label="Боковое меню">
       <div className={styles.header}>
         <span className={styles.brand}>
-          <span className={styles.seal} aria-hidden="true">
-            忍
+          {/* Протектор: ткань повязки и металлическая пластина с иероглифом темы. */}
+          <span className={styles.protector} aria-hidden="true">
+            <span className={styles.plate} />
           </span>
           <span className={styles.brandText}>
             <span className={styles.brandName}>ShinobiCards</span>

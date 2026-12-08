@@ -13,6 +13,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
+    var(--bg-pattern, none) 0 0 / var(--bg-pattern-size, auto) repeat,
     radial-gradient(1200px 600px at 85% -10%, var(--color-bg-glow-1), transparent 60%),
     radial-gradient(900px 600px at -10% 110%, var(--color-bg-glow-2), transparent 60%),
     var(--color-bg);

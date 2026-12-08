@@ -30,3 +30,86 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
+
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (max-width: 559px) {
+  .themeGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.themeCard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: var(--space-2);
+  border: 2px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-row);
+  text-align: left;
+  transition:
+    border-color var(--motion-fast) var(--ease-standard),
+    transform var(--motion-fast) var(--ease-standard);
+}
+
+.themeCard:hover {
+  border-color: var(--color-border);
+  transform: translateY(-1px);
+}
+
+.themeCard[data-active='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 25%, transparent);
+}
+
+/* Мини-свиток: валик цвета темы на фоне деревни. */
+.themeSwatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--swatch-bg);
+}
+
+.themeSwatch::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 10%;
+  right: 10%;
+  height: 9px;
+  border-radius: 4px;
+  background: var(--swatch-rod);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+.themeKanji {
+  position: relative;
+  margin-top: 12px;
+  color: var(--swatch-accent);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.themeLabel {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.themeNote {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
