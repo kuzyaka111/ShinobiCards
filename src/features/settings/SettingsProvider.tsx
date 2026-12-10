@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SettingsContext, type Motion, type Theme } from './settings-context';
+import { isTheme } from './themes';
 
 const STORAGE_KEYS = {
   theme: 'shinobicards.theme',
@@ -12,7 +13,7 @@ const MAX_SCALE = 1.2;
 
 function readTheme(): Theme {
   const stored = localStorage.getItem(STORAGE_KEYS.theme);
-  if (stored === 'light' || stored === 'dark') {
+  if (isTheme(stored)) {
     return stored;
   }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

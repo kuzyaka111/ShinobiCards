@@ -10,6 +10,7 @@ import { router } from '@/app/router';
 import { installStaleBuildGuard } from '@/lib/staleBuild';
 import '@/styles/tokens.css';
 import '@/styles/themes.css';
+import '@/styles/village-themes.css';
 import '@/styles/global.css';
 
 installStaleBuildGuard();

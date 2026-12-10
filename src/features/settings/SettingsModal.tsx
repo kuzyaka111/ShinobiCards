@@ -1,4 +1,6 @@
+import type { CSSProperties } from 'react';
 import { useSettings } from './useSettings';
+import { THEMES } from './themes';
 import { CodexAdminSection } from '@/features/codex/CodexAdminSection';
 import { Modal } from '@/shared/ui/Modal/Modal';
 import { Tabs } from '@/shared/ui/Tabs/Tabs';
@@ -12,16 +14,31 @@ export function SettingsModal() {
   return (
     <Modal open={settingsOpen} onClose={closeSettings} title="Настройки" size="md">
       <div className={styles.section}>
-        <h3 className={styles.heading}>Тема</h3>
-        <Tabs
-          ariaLabel="Тема оформления"
-          value={theme}
-          onChange={setTheme}
-          items={[
-            { value: 'light', label: 'Светлая' },
-            { value: 'dark', label: 'Тёмная' },
-          ]}
-        />
+        <h3 className={styles.heading}>Тема деревни</h3>
+        <div className={styles.themeGrid} role="radiogroup" aria-label="Тема оформления">
+          {THEMES.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              role="radio"
+              aria-checked={theme === item.value}
+              className={styles.themeCard}
+              data-active={theme === item.value}
+              onClick={() => setTheme(item.value)}
+              style={{
+                '--swatch-bg': item.colors[0],
+                '--swatch-rod': item.colors[1],
+                '--swatch-accent': item.colors[2],
+              } as CSSProperties}
+            >
+              <span className={styles.themeSwatch} aria-hidden="true">
+                <span className={styles.themeKanji}>{item.kanji}</span>
+              </span>
+              <span className={styles.themeLabel}>{item.label}</span>
+              <span className={styles.themeNote}>{item.note}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className={styles.section}>

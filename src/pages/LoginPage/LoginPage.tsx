@@ -62,8 +62,8 @@ export function LoginPage() {
       <h1 className="sr-only">ShinobiCards — вход</h1>
       <Scroll title="ShinobiCards" collapsible={false} className={styles.card} bodyClassName={styles.cardBody}>
         <div className={styles.brand}>
-          <span className={styles.logo} aria-hidden="true">
-            忍
+          <span className={styles.protector} aria-hidden="true">
+            <span className={styles.logo} />
           </span>
           <p className={styles.subtitle}>Хроники, Архив и Кодекс в одном месте</p>
         </div>

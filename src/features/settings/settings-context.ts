@@ -1,6 +1,7 @@
 import { createContext } from 'react';
+import type { Theme } from './themes';
 
-export type Theme = 'light' | 'dark';
+export type { Theme };
 export type Motion = 'on' | 'off';
 
 export interface SettingsState {

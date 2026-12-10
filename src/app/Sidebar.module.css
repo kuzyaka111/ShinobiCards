@@ -53,23 +53,72 @@
   min-width: 0;
 }
 
-.seal {
+/* ---------- протектор ---------- */
+
+.protector {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 62px;
+  height: 40px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-brand);
-  color: #fff6ea;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 700;
+  transform: rotate(-3deg);
+}
+
+/* Ткань повязки с концами, уходящими за пластину. */
+.protector::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 22px;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 4px),
+    var(--color-band);
   box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, #fff6ea 30%, transparent),
-    0 4px 12px rgba(0, 0, 0, 0.35);
-  transform: rotate(-4deg);
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #e9edf1 0%, #b4bcc4 45%, #8b949d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Заклёпки по углам пластины. */
+.plate::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background:
+    radial-gradient(circle at 0 0, #5e666e 1.5px, transparent 2px),
+    radial-gradient(circle at 100% 0, #5e666e 1.5px, transparent 2px),
+    radial-gradient(circle at 0 100%, #5e666e 1.5px, transparent 2px),
+    radial-gradient(circle at 100% 100%, #5e666e 1.5px, transparent 2px);
+}
+
+/* Выгравированный иероглиф темы. */
+.plate::before {
+  content: var(--theme-kanji, '忍');
+  color: #3a4048;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .brandText {
