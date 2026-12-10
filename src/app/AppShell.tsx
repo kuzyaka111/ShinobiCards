@@ -1,18 +1,37 @@
-import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Suspense, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { IconButton } from '@/shared/ui/IconButton/IconButton';
 import { Sidebar } from './Sidebar';
 import styles from './AppShell.module.css';
 
+// Страницы грузятся отдельными кусками. Прогреваем их, пока браузер простаивает,
+// чтобы переход по меню был мгновенным, без экрана загрузки.
+const PAGE_CHUNKS = [
+  () => import('@/pages/CharacterPage/CharacterPage'),
+  () => import('@/pages/ChroniclePage/ChroniclePage'),
+  () => import('@/pages/ArchivePage/ArchivePage'),
+  () => import('@/pages/CodexPage/CodexPage'),
+];
+
+function PageFallback() {
+  return (
+    <div className={styles.pageFallback} role="status" aria-live="polite">
+      <span className={styles.fallbackSpinner} aria-hidden="true" />
+      <span className="sr-only">Загрузка страницы…</span>
+    </div>
+  );
+}
+
 export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const location = useLocation();
 
-  // The character sheet is the heaviest lazy chunk. Warm it while the browser
-  // is idle so opening a card does not start with a cold chunk request.
   useEffect(() => {
     const preload = () => {
-      void import('@/pages/CharacterPage/CharacterPage');
+      for (const load of PAGE_CHUNKS) {
+        void load();
+      }
     };
 
     if (typeof window.requestIdleCallback === 'function') {
@@ -36,7 +55,13 @@ export function AppShell() {
           <span className={styles.mobileTitle}>ShinobiCards</span>
         </div>
         <main className={styles.main}>
-          <Outlet />
+          {/* Одна граница на все страницы: при переходе (он идёт как transition)
+              старая страница остаётся на экране, пока новая не готова. */}
+          <Suspense fallback={<PageFallback />}>
+            <div key={location.pathname} className={styles.page}>
+              <Outlet />
+            </div>
+          </Suspense>
         </main>
       </div>
     </div>

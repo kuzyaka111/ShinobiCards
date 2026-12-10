@@ -42,27 +42,15 @@ export const router = createBrowserRouter(
         { path: '/chronicles', element: <ChroniclesPage /> },
         {
           path: '/chronicles/:chronicleId',
-          element: (
-            <SuspenseRoute>
-              <ChroniclePage />
-            </SuspenseRoute>
-          ),
+          element: <ChroniclePage />,
         },
         {
           path: '/archive',
-          element: (
-            <SuspenseRoute>
-              <ArchivePage />
-            </SuspenseRoute>
-          ),
+          element: <ArchivePage />,
         },
         {
           path: '/codex',
-          element: (
-            <SuspenseRoute>
-              <CodexPage />
-            </SuspenseRoute>
-          ),
+          element: <CodexPage />,
         },
       ],
     },

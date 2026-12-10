@@ -95,3 +95,7 @@
     transform: translateY(0) scale(1);
   }
 }
+
+.dialog:focus {
+  outline: none;
+}
