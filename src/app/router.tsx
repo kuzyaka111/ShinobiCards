@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { RequireAuth } from '@/features/auth/RequireAuth';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
+import { ResetPasswordPage } from '@/pages/LoginPage/ResetPasswordPage';
 import { ChroniclesPage } from '@/pages/ChroniclesPage/ChroniclesPage';
 import { NotFoundPage } from '@/pages/NotFoundPage/NotFoundPage';
 import { FullPageLoader } from '@/shared/ui/FullPageLoader/FullPageLoader';
@@ -31,6 +32,7 @@ function SuspenseRoute({ children }: { children: ReactNode }) {
 export const router = createBrowserRouter(
   [
     { path: '/login', element: <LoginPage /> },
+    { path: '/reset-password', element: <ResetPasswordPage /> },
     {
       element: (
         <RequireAuth>

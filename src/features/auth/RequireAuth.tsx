@@ -4,8 +4,11 @@ import { useAuth } from '@/features/auth/useAuth';
 import { FullPageLoader } from '@/shared/ui/FullPageLoader/FullPageLoader';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
+  const { session, loading, recovery } = useAuth();
   const location = useLocation();
+
+  if (recovery === 'checking') return <FullPageLoader label="Проверяем ссылку восстановления…" />;
+  if (recovery !== 'none') return <Navigate to="/reset-password" replace />;
 
   if (loading) {
     return <FullPageLoader label="Проверяем сессию…" />;

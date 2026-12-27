@@ -4,13 +4,14 @@ import { useAuth } from '@/features/auth/useAuth';
 import { Button } from '@/shared/ui/Button/Button';
 import { TextInput } from '@/shared/ui/Field/Field';
 import { Tabs } from '@/shared/ui/Tabs/Tabs';
+import { FullPageLoader } from '@/shared/ui/FullPageLoader/FullPageLoader';
 import { Scroll } from '@/shared/ui/Scroll/Scroll';
 import styles from './LoginPage.module.css';
 
-type Mode = 'login' | 'register';
+type Mode = 'login' | 'register' | 'forgot';
 
 export function LoginPage() {
-  const { session, loading, configured, signIn, signUp } = useAuth();
+  const { session, loading, configured, recovery, signIn, signUp, requestPasswordReset } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mode, setMode] = useState<Mode>('login');
@@ -20,6 +21,9 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  if (recovery === 'checking') return <FullPageLoader label="Проверяем ссылку восстановления…" />;
+  if (recovery !== 'none') return <Navigate to="/reset-password" replace />;
 
   if (!loading && session) {
     const from = (location.state as { from?: string } | null)?.from ?? '/chronicles';
@@ -38,7 +42,10 @@ export function LoginPage() {
 
     setSubmitting(true);
     try {
-      if (mode === 'login') {
+      if (mode === 'forgot') {
+        await requestPasswordReset(email);
+        setNotice('Если аккаунт существует, письмо со ссылкой для восстановления будет отправлено на указанный адрес.');
+      } else if (mode === 'login') {
         await signIn(email, password);
         navigate('/chronicles', { replace: true });
       } else {
@@ -68,7 +75,7 @@ export function LoginPage() {
           <p className={styles.subtitle}>Хроники, Архив и Кодекс в одном месте</p>
         </div>
 
-        <Tabs
+        {mode !== 'forgot' ? <Tabs
           className={styles.tabs}
           ariaLabel="Режим авторизации"
           value={mode}
@@ -81,7 +88,7 @@ export function LoginPage() {
             { value: 'login', label: 'Вход' },
             { value: 'register', label: 'Регистрация' },
           ]}
-        />
+        /> : <h2 className={styles.title}>Восстановление пароля</h2>}
 
         <form className={styles.form} onSubmit={handleSubmit}>
           <TextInput
@@ -92,7 +99,7 @@ export function LoginPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <TextInput
+          {mode !== 'forgot' && <TextInput
             label="Пароль"
             type="password"
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -100,7 +107,7 @@ export function LoginPage() {
             minLength={6}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-          />
+          />}
           {mode === 'register' && (
             <TextInput
               label="Ник"
@@ -125,8 +132,14 @@ export function LoginPage() {
           )}
 
           <Button type="submit" variant="primary" fullWidth loading={submitting}>
-            {mode === 'login' ? 'Войти' : 'Создать аккаунт'}
+            {mode === 'forgot' ? 'Отправить ссылку' : mode === 'login' ? 'Войти' : 'Создать аккаунт'}
           </Button>
+          {mode !== 'register' && <Button variant="ghost" fullWidth disabled={submitting} onClick={() => {
+            setMode(mode === 'forgot' ? 'login' : 'forgot');
+            setPassword('');
+            setError(null);
+            setNotice(null);
+          }}>{mode === 'forgot' ? 'Вернуться ко входу' : 'Забыли пароль?'}</Button>}
         </form>
       </Scroll>
     </div>
