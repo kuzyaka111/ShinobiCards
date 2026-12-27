@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { env } from './env';
 import { readStoredSession } from './storedSession';
+import { observeRecovery } from '@/features/auth/recovery';
 
 export const supabase: SupabaseClient | null = env
   ? createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY, {
@@ -11,6 +12,9 @@ export const supabase: SupabaseClient | null = env
       },
     })
   : null;
+
+// Register before mounting React so an early PASSWORD_RECOVERY is not lost.
+supabase?.auth.onAuthStateChange(observeRecovery);
 
 export function requireSupabase(): SupabaseClient {
   if (!supabase) {

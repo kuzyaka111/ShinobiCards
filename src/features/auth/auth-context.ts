@@ -1,5 +1,6 @@
 import { createContext } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
+import type { RecoveryPhase } from './recovery';
 
 export interface Profile {
   id: string;
@@ -14,6 +15,10 @@ export interface AuthState {
   profile: Profile | null;
   loading: boolean;
   configured: boolean;
+  recovery: RecoveryPhase;
+  requestPasswordReset: (email: string) => Promise<void>;
+  completePasswordReset: (password: string) => Promise<void>;
+  cancelPasswordReset: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, displayName: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;

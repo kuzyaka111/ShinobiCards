@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { readStoredSession } from '@/lib/storedSession';
 import { AuthContext, type Profile } from './auth-context';
+import { clearRecovery, getRecoveryPhase, subscribeRecovery } from './recovery';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const recovery = useSyncExternalStore(subscribeRecovery, getRecoveryPhase, getRecoveryPhase);
   const [session, setSession] = useState<Session | null>(() => readStoredSession());
   const [profile, setProfile] = useState<Profile | null>(null);
   // Only block the router when there is no stored session to render from.
@@ -92,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) {
       throw error;
     }
+    clearRecovery();
   }, []);
 
   const signUp = useCallback(async (email: string, password: string, displayName: string) => {
@@ -121,6 +124,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(null);
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    if (!supabase) throw new Error('Supabase не настроен');
+    const redirectTo = new URL(import.meta.env.BASE_URL, window.location.origin).href;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+    if (error) throw error;
+  }, []);
+
+  const completePasswordReset = useCallback(async (password: string) => {
+    if (!supabase || getRecoveryPhase() !== 'pending') throw new Error('Ссылка восстановления недействительна.');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    clearRecovery();
+  }, []);
+
+  const cancelPasswordReset = useCallback(async () => {
+    if (session) await signOut();
+    clearRecovery();
+  }, [session, signOut]);
+
   const refreshProfile = useCallback(async () => {
     if (session?.user.id) {
       await loadProfile(session.user.id, true);
@@ -134,12 +156,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading: Boolean(supabase) && loading,
       configured: Boolean(supabase),
+      recovery,
+      requestPasswordReset,
+      completePasswordReset,
+      cancelPasswordReset,
       signIn,
       signUp,
       signOut,
       refreshProfile,
     }),
-    [session, profile, loading, signIn, signUp, signOut, refreshProfile],
+    [session, profile, loading, recovery, requestPasswordReset, completePasswordReset, cancelPasswordReset, signIn, signUp, signOut, refreshProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
